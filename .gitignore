@@ -52,3 +52,8 @@ outputs/game/sim_1.*
 /outputs/level1_rollback/
 /outputs/resize_update/
 /outputs/smooth_controls/
+
+# Local Vivado 2018 projects and verification products
+/vivado2018/
+/outputs/validation/
+!/outputs/boolean_top_2018.bit

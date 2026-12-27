@@ -1,0 +1,10 @@
+Verification output excerpt
+Checked log outputs/validation/export_console.log
+
+REBUILD VERIFICATION: andigan_2018
+  [PASS] Block Designs: all 0 present
+  [PASS] Top module: 'boolean_top'
+  [PASS] Runs: all 2 present
+  [PASS] IP count: 0 (expected >= 0)
+  [PASS] Rebuild log: no ERROR lines found
+verify_rebuild: PASS

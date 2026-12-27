@@ -1,5 +1,16 @@
 # 游戏更新日志
 
+## 2026-12-27 · Vivado 2018.2 默认版本
+
+- 将默认部署流程迁移到 Windows Vivado 2018.2，保留三关整合入口和最新本地 RTL。
+- 按源码与 Tcl 创建本机工程，加入七组独立仿真集和统一 PowerShell 启动器。
+- 归档旧版 WSL 脚本与文档，保留 Git 提交历史。
+- 补充下载、工程创建、仿真、构建、JTAG 加载与 AI 后续开发指南。
+- 随附 2018 bit，实际验证范围及限制以 [2018 验证记录](docs/VALIDATION_2018.md) 为准。
+
+以下为历史阶段记录。
+
+
 ## 2026-12-21
 
 ### 玩法与画面
@@ -23,7 +34,7 @@
 - WSL Vivado 2025.2.1 下五组 XSim 回归通过，包含第一关与第三关从出生点开始的完整按键通关。
 - 覆盖 3000 帧固定种子随机输入、九档角色尺寸映射、缩放受阻与恢复、叠站托举、升降台防夹、双门归属、PS/2 扩展方向键与跳跃手感。
 - 本地完成综合、布局布线与比特流生成，DRC 和方法学违规均为 0。已约束路径 WNS 为 7.984 ns，WHS 为 0.114 ns。
-- 验证明细见 [构建报告](outputs/bitstream_fix/report.md) 和 [构建清单](outputs/bitstream_fix/manifest.json)。上板验收顺序见 [第三关说明](LEVEL3_RESIZE.md)。
+- 验证明细见 [构建报告](outputs/bitstream_fix/report.md) 和 [构建清单](outputs/bitstream_fix/manifest.json)。上板验收顺序见 [第三关说明](docs/history/LEVEL3_RESIZE.md)。
 
 ### 已知限制与交付范围
 

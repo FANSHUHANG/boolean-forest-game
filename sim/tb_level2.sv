@@ -93,6 +93,14 @@ module tb_level2;
             check(diff>=-2 && diff<=2,$sformatf("walk to %0d",target));
         end
     endtask
+    task steer(input bit blue,input integer target);
+        integer diff;
+        begin
+            diff=target-(blue ? bx : ax);
+            if(diff>0) runf(blue ? 16 : 2,(diff+1)/2);
+            else runf(blue ? 8 : 1,(1-diff)/2);
+        end
+    endtask
     task gold(input bit blue);
         integer n; reg was_up;
         begin
@@ -116,8 +124,11 @@ module tb_level2;
             walk(blue,blue ? 239 : 371);
             runf(blue ? 48 : 6,1);
             walk(blue,547);
-            runf(blue ? 32 : 4,1); runf(0,12);
-            walk(blue,421); runf(0,4);
+            // The shorter arc uses the existing right-hand step in two jumps.
+            runf(blue ? 48 : 6,1); steer(blue,580); runf(0,35);
+            check((blue ? by : ay)==416,"right step");
+            runf(blue ? 40 : 5,1); walk(blue,510); runf(0,20);
+            walk(blue,417); runf(0,4);
             check((blue ? by : ay)==376,"return ledge");
             runf(blue ? 40 : 5,1); runf(blue ? 8 : 1,50); runf(0,5);
             check((blue ? by : ay)>=375 && (blue ? by : ay)<=376,"poison jump");
@@ -128,7 +139,7 @@ module tb_level2;
         reg [5:0] jump_left, jump_right, jump;
         begin
             jump_left=blue ? 40 : 5; jump_right=blue ? 48 : 6; jump=blue ? 32 : 4;
-            walk(blue,435); runf(jump_left,1); walk(blue,400); runf(0,13);
+            walk(blue,435); runf(jump_left,1); steer(blue,400); runf(0,13);
             check((blue ? by : ay)==136,"crate shelf");
             walk(blue,389); runf(jump,1); runf(0,3);
             walk(blue,312); runf(0,18);
@@ -157,7 +168,7 @@ module tb_level2;
     initial begin
         repeat(5) @(negedge clk); reset=0;
         press(128); press(512); check(d.active && st==1,"select level two");
-        routing=0; runf(2,1); capture("level2.hex");
+        routing=1; runf(2,1); capture("level2.hex");
         lower(0); walk(0,252);
         lower(1);
         // Blue crosses red before red moves onto the lower switch.
@@ -254,9 +265,12 @@ module tb_level2;
               "overlap escape");
         place_pair(440,152,80,152); d.l2.box_x=434; runf(0,4);
         check(d.l2.box_y==128 && ay==152,"crate does not crush");
-        place_pair(280,152,80,152); d.l2.box_x=300; d.l2.box_y=144;
-        runf(2,90); check(d.l2.box_x==496,"crate slides across upper edge");
-        walk(0,475); runf(0,10); check(d.l2.box_y==144,"fall resumes");
+        // A crate resting on the central shelf must remain at y=128. Once it
+        // is moved beyond that shelf, shared rock() collision lets it fall
+        // naturally onto the HIGH platform at y=144.
+        place_pair(330,136,80,152); d.l2.box_x=362; d.l2.box_y=128;
+        runf(0,1); check(d.l2.box_y==128,"crate stays on central shelf");
+        d.l2.box_x=433; runf(0,10); check(d.l2.box_y==144,"crate falls to HIGH");
         d.l2.box_x=400; d.l2.box_y=440; runf(0,1);
         check(d.l2.box_x==362 && d.l2.box_y==128,"liquid reset");
         d.l2.box_x=700; runf(0,1); check(d.l2.box_x==362,"boundary reset");

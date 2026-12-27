@@ -122,11 +122,13 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
                    (body && oy==yy+16 && grounded[!id] && vy[!id]==0);
     wire launch=(supported || grace[id]!=0) && (action[2] || buffer_count[id]!=0);
     wire signed [15:0] prior=vy[id];
-    // Level-two horizontal travel uses the reduced two-pixel step. A gentler
-    // descent keeps the shorter jump controllable across the pools.
-    wire signed [15:0] speed=launch ? -16'sd1792 :
+    // Level-two jump arc. Keep the original ascent impulse and gravity, with
+    // only a modestly softer descent for the 640x480 route.
+    // Shorter level-two jump arc. -1568 gives about two thirds of the
+    // previous peak height while retaining the same collision path.
+    wire signed [15:0] speed=launch ? -16'sd1568 :
                           prior>=1946 ? 16'sd2048 :
-                          prior + (prior[15] ? 16'sd102 : 16'sd8);
+                          prior + (prior[15] ? 16'sd102 : 16'sd60);
     wire signed [15:0] travel=speed+$signed({8'b0,frac[id]});
     wire [9:0] push_x=action[1] ? box_x+1'b1 : box_x-1'b1;
     // End stops leave a walkable approach on both sides. A falling
@@ -134,11 +136,14 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     wire falling_box=phase==3 || phase==4;
     wire [9:0] cx=falling_box ? box_x : push_x;
     wire [8:0] cy=falling_box ? box_y+1'b1 : box_y;
-    wire box_clear=cx>=STOP_L && cx<=STOP_R && !crate_rock(cx,cy,SIDE,SIDE) &&
+    wire box_clear=cx>=STOP_L && cx<=STOP_R && !rock(cx,cy,SIDE,SIDE) &&
               !rect(cx,cy,SIDE,SIDE,ax,ay,ax+16,ay+16) &&
               !rect(cx,cy,SIDE,SIDE,bx,by,bx+16,by+16);
-    wire push_clear=push_x>=STOP_L && push_x<=STOP_R && !crate_rock(push_x,box_y,SIDE,SIDE) &&
-              !rect(push_x,box_y,SIDE,SIDE,nx,ny,nx+16,ny+16) &&
+    // The actor currently pushing the crate is intentionally adjacent to it.
+    // Checking that actor against the destination can reject a valid one-pixel
+    // push when the two boxes are still touching. Only the other actor remains
+    // a blocking collision here.
+    wire push_clear=push_x>=STOP_L && push_x<=STOP_R && !rock(push_x,box_y,SIDE,SIDE) &&
               !rect(push_x,box_y,SIDE,SIDE,id ? ox : ax,id ? oy : ay,
                     (id ? ox : ax)+16,(id ? oy : ay)+16);
     wire lost_box=box_x<STOP_L || box_x>STOP_R || box_y<106 ||

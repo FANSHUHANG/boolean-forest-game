@@ -1,0 +1,92 @@
+{
+  "vivado": "2018.2",
+  "platform": "Windows",
+  "tests": [
+    {
+      "test": "tb_game",
+      "status": "PASS",
+      "expected_markers": [
+        "LEVEL1_KEYBOARD_ROUTE_PASS",
+        "LEVEL3_KEYBOARD_ROUTE_PASS",
+        "LEVEL1_ROUTE_PASS",
+        "LEVEL3_ROUTE_PASS",
+        "TEST_PASS"
+      ],
+      "observed_markers": [
+        "LEVEL1_KEYBOARD_ROUTE_PASS",
+        "LEVEL3_KEYBOARD_ROUTE_PASS",
+        "LEVEL1_ROUTE_PASS",
+        "LEVEL3_ROUTE_PASS",
+        "TEST_PASS"
+      ],
+      "log": "tb_game.txt"
+    },
+    {
+      "test": "tb_level2",
+      "status": "FAIL",
+      "expected_markers": [
+        "LEVEL2_KEYBOARD_ROUTE_PASS",
+        "LEVEL2_MECHANISMS_PASS",
+        "LEVEL2_TIMEOUT_PASS",
+        "TEST_PASS"
+      ],
+      "observed_markers": [],
+      "log": "tb_level2.txt"
+    },
+    {
+      "test": "tb_resize",
+      "status": "PASS",
+      "expected_markers": [
+        "RESIZE_REGRESSION_PASS"
+      ],
+      "observed_markers": [
+        "RESIZE_REGRESSION_PASS"
+      ],
+      "log": "tb_resize.txt"
+    },
+    {
+      "test": "tb_visual",
+      "status": "PASS",
+      "expected_markers": [
+        "VISUAL_REGRESSION_PASS"
+      ],
+      "observed_markers": [
+        "VISUAL_REGRESSION_PASS"
+      ],
+      "log": "tb_visual.txt"
+    },
+    {
+      "test": "tb_controls",
+      "status": "PASS",
+      "expected_markers": [
+        "CONTROLS_REGRESSION_PASS"
+      ],
+      "observed_markers": [
+        "CONTROLS_REGRESSION_PASS"
+      ],
+      "log": "tb_controls.txt"
+    },
+    {
+      "test": "tb_feel",
+      "status": "PASS",
+      "expected_markers": [
+        "FEEL_REGRESSION_PASS"
+      ],
+      "observed_markers": [
+        "FEEL_REGRESSION_PASS"
+      ],
+      "log": "tb_feel.txt"
+    },
+    {
+      "test": "tb_static_level",
+      "status": "PASS",
+      "expected_markers": [
+        "PASS: one 800x525 frame wrap and active-video check"
+      ],
+      "observed_markers": [
+        "PASS: one 800x525 frame wrap and active-video check"
+      ],
+      "log": "tb_static_level.txt"
+    }
+  ]
+}

@@ -27,16 +27,6 @@ function rock;
              rect(xx,yy,w,h,16,114,68,126);
     end
 endfunction
-// The crate may rest on a platform top and slide across its upper edge.
-// Actors still use rock(), so this exception only affects crate motion.
-function crate_rock;
-    input [10:0] xx,yy,w,h;
-    begin
-        crate_rock=rock(xx,yy,w,h);
-        if(yy+h<=HIGH)
-            crate_rock=crate_rock && !rect(xx,yy,w,h,316,152,432,HIGH);
-    end
-endfunction
 function [1:0] liquid;
     input [10:0] xx,foot,w;
     begin

@@ -1,3 +1,5 @@
+> 历史 2025 阶段记录。当前 2018 默认版本请参阅 [验证记录](../../docs/VALIDATION_2018.md)。
+
 ﻿# 并肩通关 · 缓慢缩放、红蓝双门与方向键操作
 
 主工程 game/andigan.xpr，设计顶层 boolean_top，仿真顶层 tb_game，器件 xc7s50csga324-1。使用 WSL Ubuntu 中的 Vivado 2025.2.1 批处理和独立 XSim 完整编译。

@@ -1,0 +1,4 @@
+Vivado Simulator 2018.2
+Time resolution is 1 ps
+PASS: one 800x525 frame wrap and active-video check
+$finish called at time : 16800480 ns : File "<repository>/sim/tb_static_level.v" Line 28

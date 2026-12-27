@@ -1,0 +1,8 @@
+Build output excerpts
+
+[Sun Dec 27 13:40:47 2026] synth_1 finished
+INFO: [Vivado 12-1842] Bitgen Completed Successfully.
+[Sun Dec 27 13:44:29 2026] impl_1 finished
+ERROR: [Common 17-170] Unknown option '-force', please type 'report_timing_summary -help' for usage info.
+Final report-only export after correcting unsupported option
+EXPORT_2018_PASS

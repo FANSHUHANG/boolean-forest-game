@@ -1,0 +1,10 @@
+Vivado Simulator 2018.2
+Time resolution is 1 ps
+LEVEL1_KEYBOARD_ROUTE_PASS
+ROUTE setup A=210,432 B=266,432
+ROUTE boarding A=498,432 B=368,328 lift=448
+LEVEL3_KEYBOARD_ROUTE_PASS
+LEVEL3_ROUTE_PASS
+LEVEL1_ROUTE_PASS
+TEST_PASS
+$finish called at time : 3911120 ns : File "<repository>/sim/tb_game.sv" Line 116
