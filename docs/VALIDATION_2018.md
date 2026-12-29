@@ -4,7 +4,7 @@
 
 ## 结论与已知问题
 
-**当前结果为六组测试通过、第二关完整路线失败。不能声称全部三关回归通过。**
+**当前结果为七组指定测试通过、第二关完整自动路线失败。不能声称全部三关回归通过。**
 
 发布保留迁移副本的最新游戏 RTL、HDMI HDL 和板级约束，已逐文件核对它们与迁移副本字节一致。为使测试匹配当前第二关每帧 2 像素移动与短跳，调整了测试台的移动帧数和右侧台阶路线。未更改游戏物理参数，未删除失败断言。
 
@@ -23,6 +23,7 @@
 | tb_controls | PASS | PS/2 接收、扩展键与译码相关断言 |
 | tb_feel | PASS | 急停、跳跃缓冲、离台宽容等断言 |
 | tb_static_level | PASS | 一帧 800×525 回绕与有效视频区域 |
+| tb_navigation | PASS | BTN0 重开当前关卡，BTN1 返回关卡选择界面 |
 
 [机器可读结果](validation/simulation_results.json) 记录各测试期望及实际通过标记，对应的 `.txt` 文件保存仿真输出。日志中的工作目录已替换为 `<repository>`。主测试使用缩短帧间隔，行为仿真并不验证真实 HDMI 电气输出。
 
@@ -41,15 +42,15 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 9.277 ns / 0.122 ns |
+| 已约束路径 WNS / WHS | 9.032 ns / 0.117 ns |
 | TNS / THS | 0 / 0 |
 | 布线错误 | 0 |
 | DRC / 方法学违规 | 0 / 0 |
-| LUT / 寄存器 | 8887 / 876 |
+| LUT / 寄存器 | 8872 / 891 |
 | BRAM / DSP | 0 / 0 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `5887ac279eec4b8ea1b2230ac1dc34d5c2fdb866d0a57ff87a9eb2816b90b04b` |
+| bit SHA-256 | `874f973dd0a16daea411784ede6f2e4688e9a9baa69f8f1433c7d098f3c06e85` |
 
 随附 [bit](../outputs/boolean_top_2018.bit)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 

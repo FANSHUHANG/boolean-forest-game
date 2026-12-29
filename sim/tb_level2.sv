@@ -12,7 +12,7 @@ module tb_level2;
     always #20 clk=!clk;
     ps2_rx rx(clk,reset || restart,psclk,dat,code,valid,err);
     key_map km(clk,reset || restart,valid,err,code,keys);
-    game_scene d(clk,reset,tick,keys,restart,1'b0,px,py,seconds,rgb);
+    game_scene d(clk,reset,tick,keys,restart,1'b0,1'b0,px,py,seconds,rgb);
     wire [9:0] ax=d.l2.ax,bx=d.l2.bx;
     wire [8:0] ay=d.l2.ay,by=d.l2.by;
     wire [2:0] st=d.local_state;

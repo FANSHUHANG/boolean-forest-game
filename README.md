@@ -47,7 +47,7 @@ open_project vivado2018/andigan_2018.xpr
 # 创建工程并打开 GUI
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 -Action Open -VivadoBat 'D:\Xilinx\Vivado\2018.2\bin\vivado.bat'
 
-# 关闭同一工程的 GUI 后，运行全部七组仿真
+# 关闭同一工程的 GUI 后，运行全部八组仿真（其中 tb_level2 保留已知失败）
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 -Action Test -VivadoBat 'D:\Xilinx\Vivado\2018.2\bin\vivado.bat'
 
 # 综合、实现、生成 bit，并检查已约束路径和 DRC
@@ -62,7 +62,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 
 2. 在 Vivado 中打开 **Hardware Manager → Open Target → Auto Connect**，确认发现 XC7S50。
 3. 右键 **Program Device**，选择上方生成或随附的 `boolean_top_2018.bit`。这是易失性 JTAG 配置，断电后需要重载。此仓库未提供 Flash 固化流程。
 4. PS/2 键盘数据和时钟接 Pmod B 的 2、1 脚。**必须先确认电平兼容，禁止将 5 V 直接接入 FPGA。** 接线与排错见[完整部署指南](docs/DEPLOY_VIVADO2018.md)。
-5. 按数字 `1`、`2`、`3` 选关，再按 Enter 开始。红方使用 **A / D / W**，蓝方使用 **← / → / ↑**。BTN0 重开，胜负后 BTN0 返回菜单。第二关支持 Enter 暂停。
+5. 按数字 `1`、`2`、`3` 选关，再按 Enter 开始。红方使用 **A / D / W**，蓝方使用 **← / → / ↑**。BTN0 重开当前关卡，BTN1 返回同一个关卡选择界面。第二关支持 Enter 暂停。
 
 | 关卡 | 合作目标 |
 | --- | --- |
@@ -78,7 +78,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 
 
 ## 验证与边界
 
-本次发布的准确工具版本、七组回归结果、bit 哈希及构建报告见[验证记录](docs/VALIDATION_2018.md)。工程已在 Windows Vivado 2018.2 中实际验证综合、实现和 bit 生成。实板 HDMI、键盘多键冲突、关卡操作与断电行为仍需下载者在自己的硬件上确认。
+本次发布的准确工具版本、八组回归结果、bit 哈希及构建报告见[验证记录](docs/VALIDATION_2018.md)。其中七组指定测试通过，`tb_level2` 的自动路线仍在毒液跳跃处失败。工程已在 Windows Vivado 2018.2 中实际验证综合、实现和 bit 生成。实板 HDMI、键盘多键冲突、关卡操作与断电行为仍需下载者在自己的硬件上确认。
 
 已有 13 个输出端口未指定输出延迟，9 个异步输入使用 false path。已约束路径的时序结果不能作为完整板外接口时序签核。请保留报告中的告警并按需求评估。
 

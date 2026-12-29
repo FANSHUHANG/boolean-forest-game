@@ -10,6 +10,7 @@ namespace eval game2018 {
         {sim_controls tb_controls {CONTROLS_REGRESSION_PASS}}
         {sim_feel tb_feel {FEEL_REGRESSION_PASS}}
         {sim_static tb_static_level {{PASS: one 800x525 frame wrap and active-video check}}}
+        {sim_navigation tb_navigation {NAVIGATION_REGRESSION_PASS}}
     }
 }
 proc game2018::check_tool {} {

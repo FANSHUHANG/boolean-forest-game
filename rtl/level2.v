@@ -1,6 +1,6 @@
 // Keep the existing menu, game and render instances intact. Only consume
 // Enter when the menu already highlights 2. A held key cannot pause on entry.
-module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,bars,
+module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_back,bars,
     input [9:0] px,py,output [6:0] seconds,output [23:0] rgb);
     wire [9:0] ax,bx,box_x;
     wire [8:0] ay,by,box_y;
@@ -17,19 +17,22 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,bars,
     wire enter=keys[9] && !prev_enter;
     wire go=!active && state==0 && selected==1 && enter;
     wire again=restart && !prev_restart;
-    wire leave=active && again && (local_state==4 || local_state==5);
+    // Keep the navigation button level-sensitive. A held synchronized button
+    // must keep the scene in the menu, and a short press cannot be lost when
+    // it changes close to a pixel-clock edge.
+    wire back=level_back;
     always @(posedge pixel) begin
         prev_enter<=keys[9]; prev_restart<=restart;
-        if(reset || leave) active<=0;
+        if(reset || back) active<=0;
         else if(go) active<=1;
         if(reset) begin prev_enter<=0; prev_restart<=0; end
     end
-    game core(pixel,reset || leave,tick,(active || go) ? 10'd0 : keys,restart,
+    game core(pixel,reset || back,tick,(active || go) ? 10'd0 : keys,restart,
         ax,bx,box_x,ay,by,box_y,door,state,old_time,selected,anim_frame,motion_a,motion_b,face_a,face_b,
         level_id,size_a,size_b,lift_y,lift_moving,lift_up);
     render legacy(px,py,ax,bx,box_x,ay,by,box_y,door,state,old_time,bars,
         selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,old_rgb);
-    temple l2(pixel,reset || !active || again,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
+    temple l2(pixel,reset || !active || again || back,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
     assign seconds=active ? new_time : old_time;
     assign rgb=active ? new_rgb : old_rgb;
 endmodule

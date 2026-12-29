@@ -15,19 +15,18 @@ module tb_visual;
     reg team=0;
     wire op;
     wire [23:0] expected;
-    player_sprite sprite(sx,sy,ma,anim,face_a,team,op,expected);
+    temple_sprite sprite(sx,sy,team,face_a,ma,anim,expected);
+    assign op=expected!=0;
     integer xx,yy,m,f,a,t,scale,ix,iy;
     integer diff_walk=0,diff_jump=0,diff_face=0;
     reg [24:0] idle [0:255];
     initial begin
-        // All unobstructed pixels of the shared sky must be identical.
+        // Level 3 uses the existing temple background and palette.
         ax=48; bx=80; ay=432; by=432;
-        for(yy=40;yy<300;yy=yy+1) for(xx=40;xx<608;xx=xx+1) begin
-            if(xx<512 || xx>=544) begin
-                x=xx; y=yy; #1;
-                if(c1!==c3) $fatal(1,"sunset mismatch at %0d,%0d",xx,yy);
-            end
-        end
+        x=40; y=40; #1;
+        if(c3!==24'h393b1e) $fatal(1,"temple background palette mismatch");
+        x=200; y=200; #1;
+        if(c1===c3) $fatal(1,"level 3 still uses level 1 background");
         ax=128; bx=192; ay=240; by=240;
         // Every intermediate square uses floor(local*16/width) on both axes.
         for(t=0;t<2;t=t+1) for(m=0;m<4;m=m+1)
@@ -38,12 +37,21 @@ module tb_visual;
             for(yy=0;yy<16+scale;yy=yy+1) for(xx=0;xx<16+scale;xx=xx+1) begin
                 sx=xx*16/(16+scale); sy=yy*16/(16+scale);
                 x=(t ? 192 : 128)+xx; y=240+yy; #1;
-                if(t ? (r3.sbx!==sx || r3.sby!==sy || r3.ob!==op) :
-                       (r3.sax!==sx || r3.say!==sy || r3.oa!==op))
+                if(t ? (r3.level3_scene.sbx!==sx || r3.level3_scene.sby!==sy || r3.level3_scene.ob!==op) :
+                       (r3.level3_scene.sax!==sx || r3.level3_scene.say!==sy || r3.level3_scene.oa!==op))
                     $fatal(1,"intermediate coordinate or transparency mismatch");
                 if(op && c3!==expected) $fatal(1,"sprite scale/mirror/motion mismatch at width %0d",16+scale);
             end
         end
+        // The original third-level controls remain visible in the temple palette.
+        size_a=0; size_b=0; ax=48; bx=80; ay=432; by=432; x=176; y=421; #1;
+        if(c3!==24'hffe5bb) $fatal(1,"minus button symbol mismatch");
+        x=240; y=418; #1;
+        if(c3!==24'hffe5bb) $fatal(1,"plus button symbol mismatch");
+        x=486; y=344; #1;
+        if(c3!==24'h87508e) $fatal(1,"lift rail mismatch");
+        x=500; y=448; #1;
+        if(c3!==24'hfff1c6) $fatal(1,"lift platform mismatch");
         // Ensure direction and movement really produce distinct artwork.
         ma=0; face_a=1; anim=0; team=0;
         for(yy=0;yy<16;yy=yy+1) for(xx=0;xx<16;xx=xx+1) begin

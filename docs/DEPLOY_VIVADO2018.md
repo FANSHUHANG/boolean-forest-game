@@ -50,7 +50,7 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/build_2018.tcl
 vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tclargs tb_level2
 ```
 
-当前版本已知 `tb_level2` 路线失败，全部运行会返回非零状态，并继续报告其余测试结果。请参阅[验证记录](VALIDATION_2018.md)。全部仿真通过时才显示 `REGRESSION_SUITE_PASS 7`。构建通过时显示 `BUILD_2018_PASS`。脚本会自动创建尚不存在的工程，日志和报告位于 `outputs/validation/`。
+当前版本已知 `tb_level2` 路线失败，全部运行会返回非零状态，并继续报告其余测试结果。请参阅[验证记录](VALIDATION_2018.md)。指定其余七个测试台运行并通过时显示 `REGRESSION_SUITE_PASS 7`。构建通过时显示 `BUILD_2018_PASS`。脚本会自动创建尚不存在的工程，日志和报告位于 `outputs/validation/`。
 
 GUI 中可在 Simulation Sources 上右键选中对应仿真集，设为活动集后运行 Behavioral Simulation。运行到测试台正常结束即可。批处理脚本已设置 runtime 为 all，请勿在 `$finish` 后再次继续运行，否则可能触发测试看门狗。
 
@@ -79,7 +79,7 @@ Get-FileHash .\outputs\boolean_top_2018.bit -Algorithm SHA256
 2. Vivado 打开 Hardware Manager，选择 Open Target → Auto Connect。
 3. 确认设备为 XC7S50，选择 Program Device，加载 `outputs/boolean_top_2018.bit` 或本机刚生成的工程内 bit。
 4. HDMI 应显示三关菜单。数字选关与 Enter 需要键盘，不能仅靠板载移动开关完成选关。
-5. 测试三关的红蓝移动、跳跃、合作机关、胜负及 BTN0。第二关增加暂停、继续和超时测试。
+5. 测试三关的红蓝移动、跳跃、合作机关、胜负及按钮。BTN0 重开当前关卡，BTN1 返回关卡选择界面。第二关增加暂停、继续和超时测试。
 
 这是 JTAG 加载，断电后配置丢失。未验证 Flash 烧写，勿将易失性加载成功视为固化成功。
 

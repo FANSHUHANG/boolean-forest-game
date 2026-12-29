@@ -87,6 +87,17 @@
         "PASS: one 800x525 frame wrap and active-video check"
       ],
       "log": "tb_static_level.txt"
+    },
+    {
+      "test": "tb_navigation",
+      "status": "PASS",
+      "expected_markers": [
+        "NAVIGATION_REGRESSION_PASS"
+      ],
+      "observed_markers": [
+        "NAVIGATION_REGRESSION_PASS"
+      ],
+      "log": "tb_navigation.txt"
     }
   ]
 }

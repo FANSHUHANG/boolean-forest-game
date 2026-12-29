@@ -7,6 +7,9 @@ module render(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box_y,
     wire [23:0] level1_rgb;
     render_level1_original level1_scene(x,y,ax,bx,box_x,ay,by,box_y,door,
         state,seconds,1'b0,selected,motion_a,motion_b,anim_frame,face_a,face_b,level1_rgb);
+    wire [23:0] level3_rgb;
+    render_level3_temple level3_scene(x,y,ax,bx,ay,by,state,seconds,bars,
+        motion_a,motion_b,anim_frame,face_a,face_b,size_a,size_b,lift_y,level3_rgb);
     wire [9:0] dx=x-ax,dy=y-ay,ex=x-bx,ey=y-by;
     wire pa=dx<(16+size_a) && dy<(16+size_a);
     wire pb=ex<(16+size_b) && ey<(16+size_b);
@@ -126,7 +129,112 @@ module render(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box_y,
         if(y>=22 && y<30 && x>=50 && x<410)
             rgb=x>=bar_end ? 24'h34385b : seconds<=10 ? 24'hff4769 : 24'h79efd1;
         if(ink) rgb=state==5 ? 24'hff7182 : 24'hfff0c9;
-        if(level_id!=3 || state==0 || state==6) rgb=level1_rgb;
+        if(level_id==3 && state!=0 && state!=6) rgb=level3_rgb;
+        else rgb=level1_rgb;
+        if(x>=640 || y>=480) rgb=0;
+    end
+endmodule
+
+// Level 3 uses the existing temple palette and sprite artwork. Its geometry
+// remains the original resize-and-lift layout, so this module only selects the
+// shared temple primitives at the level 3 coordinates.
+module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
+              input [2:0] state,input [6:0] seconds,input bars,
+              input [1:0] motion_a,motion_b,input anim_frame,input face_a,face_b,
+              input [4:0] size_a,size_b,input [8:0] lift_y,
+              output reg [23:0] rgb);
+    wire [3:0] tile;
+    map_rom scenery(2'd3,x[9:5],y[8:5],tile);
+    wire [9:0] dx=x-ax,dy=y-ay,ex=x-bx,ey=y-by;
+    wire pa=dx<(16+size_a) && dy<(16+size_a);
+    wire pb=ex<(16+size_b) && ey<(16+size_b);
+    function [3:0] sprite_coord(input [5:0] offset,input [5:0] width);
+        integer i;
+        begin
+            sprite_coord=0;
+            for(i=1;i<16;i=i+1)
+                if({offset,4'b0}>=i*width) sprite_coord=i;
+        end
+    endfunction
+    wire [5:0] width_a=6'd16+size_a,width_b=6'd16+size_b;
+    wire [3:0] sax=sprite_coord(dx[5:0],width_a), say=sprite_coord(dy[5:0],width_a);
+    wire [3:0] sbx=sprite_coord(ex[5:0],width_b), sby=sprite_coord(ey[5:0],width_b);
+    wire [23:0] ca,cb;
+    temple_sprite sprite_a(sax,say,1'b0,face_a,motion_a,anim_frame,ca);
+    temple_sprite sprite_b(sbx,sby,1'b1,face_b,motion_b,anim_frame,cb);
+    wire oa=ca!=0, ob=cb!=0;
+    wire press_plus=(ay+(16+size_a)==448 && ax+(8+(size_a>>1))>=224 && ax+(8+(size_a>>1))<256) ||
+                    (by+(16+size_b)==448 && bx+(8+(size_b>>1))>=224 && bx+(8+(size_b>>1))<256);
+    wire press_minus=(ay+(16+size_a)==448 && ax+(8+(size_a>>1))>=160 && ax+(8+(size_a>>1))<192) ||
+                     (by+(16+size_b)==448 && bx+(8+(size_b>>1))>=160 && bx+(8+(size_b>>1))<192);
+    wire plate_minus=x>=160 && x<192, plate_plus=x>=224 && x<256;
+    wire plate=plate_minus || plate_plus;
+    wire upper_pressed=(ay+(16+size_a)==344 && ax<432 && ax+(16+size_a)>400) ||
+                       (by+(16+size_b)==344 && bx<432 && bx+(16+size_b)>400);
+    wire [4:0] u=x[4:0], v=y[4:0];
+    wire [9:0] bar_end=50+{seconds,2'b0};
+    always @* begin
+        // Same recessed masonry used by temple_view.
+        rgb=y<96 ? 24'h36381d : y<288 ? 24'h2c3019 : 24'h272a17;
+        if(x[6]^y[5]) rgb=rgb+24'h030301;
+
+        // Map solids and the original level 3 upper ledge.
+        if(tile==1) begin
+            rgb=(x[5]^y[4]) ? 24'h897045 : 24'h967c50;
+            if(u==0 || v==0) rgb=24'h58462d;
+            else if(u==1 || v==1) rgb=24'hb69a60;
+            if(y<34 || y>=448) rgb=24'h645335;
+            if(u==0 || v==0) rgb=24'h312a1e;
+        end
+        if(tile==12 && y>=344) begin
+            rgb=y<347 ? 24'hf8d482 : y<351 ? 24'hcaa463 : 24'h503b29;
+            if(y>=351 && u==0) rgb=24'h372836;
+        end
+        if(((x>=288 && x<480) || (x>=544 && x<608)) && y>=344 && y<360) begin
+            rgb=y<347 ? 24'hf8d482 : y<351 ? 24'hcaa463 : 24'h503b29;
+            if(y>=351 && u==0) rgb=24'h372836;
+        end
+
+        // Original third-level resize buttons, with temple colors and layers.
+        if(plate && y>=444 && y<448) rgb=24'hfff1c6;
+        if(plate && u>=5 && u<27 && y>=(((plate_minus && press_minus) || (plate_plus && press_plus)) ? 444 : 440) && y<447)
+            rgb=(u==5 || u==26) ? 24'h87508e :
+                (plate_minus ? press_minus : press_plus) ? 24'hcf55f5 : 24'hff9424;
+        if(plate && u>=8 && u<24 && y>=413 && y<430) begin
+            rgb=(u==8 || u==23 || y==413 || y==429) ? 24'h87508e : 24'h372836;
+            if(u>=11 && u<=20 && y>=420 && y<=422) rgb=24'hffe5bb;
+            if(plate_plus && u>=15 && u<=17 && y>=416 && y<=426) rgb=24'hffe5bb;
+        end
+
+        // Original high switch and elevator rails, using temple highlights.
+        if(x>=400 && x<432 && y>=340 && y<344) rgb=24'hfff1c6;
+        if(x>=404 && x<428 && y>=(upper_pressed ? 340 : 336) && y<343)
+            rgb=upper_pressed ? 24'hffcf84 : 24'hcf55f5;
+        if(x>=412 && x<=420 && y>=319 && y<=322) rgb=24'hffe5bb;
+        if(x>=415 && x<=417 && y>=317 && y<=330) rgb=24'hffe5bb;
+        if((x==486 || x==537) && y>=344 && y<456 && y[2:0]<4) rgb=24'h87508e;
+        if(x>=480 && x<544 && y>=lift_y && y<lift_y+8) begin
+            rgb=y<lift_y+3 ? 24'hfff1c6 : 24'h372836;
+            if(y>=lift_y+3 && u==0) rgb=24'h503b29;
+        end
+
+        // Temple-style exits at the original third-level locations.
+        if(x>=544 && x<608 && y>=300 && y<344) begin
+            rgb=24'h242019;
+            if(u<3 || u>=29 || y<303) rgb=x<576 ? 24'hff6638 : 24'h69e8ff;
+            else if(u==4 || u==27 || y==304) rgb=x<576 ? 24'ha34b58 : 24'h447bb7;
+            if(u>=23 && u<=24 && y>=323 && y<=325) rgb=24'hffe5bb;
+        end
+
+        if(x>=50 && x<410 && y>=22 && y<30)
+            rgb=x>=bar_end ? 24'h454329 : seconds<=10 ? 24'hff4769 : 24'hffcf84;
+        if(state==3 && (y<5 || y>474 || x<5 || x>634)) rgb=24'hff4f25;
+        if(oa && pa) rgb=ca;
+        if(ob && pb) rgb=cb;
+        if(bars) case(x/80)
+            0:rgb=24'hffffff; 1:rgb=24'hffff00; 2:rgb=24'h00ffff; 3:rgb=24'h00ff00;
+            4:rgb=24'hff00ff; 5:rgb=24'hff0000; 6:rgb=24'h0000ff; default:rgb=0;
+        endcase
         if(x>=640 || y>=480) rgb=0;
     end
 endmodule

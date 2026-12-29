@@ -20,7 +20,7 @@
 | ip/hdmi_tx_1.0/hdl/ | 四个 HDMI 原始 HDL，保留其授权声明 |
 | constraints/boolean.xdc | Boolean 板级管脚与时钟约束 |
 | scripts/*2018.tcl | 便携式创建、打开、仿真和构建 |
-| sim/ | 七组回归测试台 |
+| sim/ | 八组回归测试台，其中第二关自动路线保留已知失败 |
 | sources/ | 只读参考材料，不作为实际约束或生成工程的入口 |
 
 集成修改应通过 `game_scene`。单独实例化 `game` 时仍保留旧的第二关占位逻辑。

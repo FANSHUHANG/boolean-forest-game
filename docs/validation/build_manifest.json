@@ -7,13 +7,13 @@
   "top": "boolean_top",
   "bitstream": "outputs/boolean_top_2018.bit",
   "bitstream_bytes": 2192119,
-  "bitstream_sha256": "5887ac279eec4b8ea1b2230ac1dc34d5c2fdb866d0a57ff87a9eb2816b90b04b",
-  "wns_ns": 9.277,
+  "bitstream_sha256": "874f973dd0a16daea411784ede6f2e4688e9a9baa69f8f1433c7d098f3c06e85",
+  "wns_ns": 9.032,
   "tns_ns": 0.0,
-  "whs_ns": 0.122,
+  "whs_ns": 0.117,
   "ths_ns": 0.0,
-  "slice_luts": 8887,
-  "slice_registers": 876,
+  "slice_luts": 8872,
+  "slice_registers": 891,
   "bram_tiles": 0,
   "dsps": 0,
   "bufg": 3,
@@ -22,7 +22,7 @@
   "drc_violations": 0,
   "methodology_violations": 0,
   "verify_rebuild": "PASS",
-  "regression_pass_count": 6,
+  "regression_pass_count": 7,
   "regression_fail": [
     "tb_level2"
   ],
@@ -31,5 +31,5 @@
     "13 output ports without output delay",
     "9 input ports without input delay covered by user false path"
   ],
-  "build_validation_note": "Synthesis, implementation and bitgen completed. Removed unsupported report -force option, then separately executed final export_2018.tcl successfully. Full synthesis/implementation was not repeated after this report-only script change."
+  "build_validation_note": "Synthesis, implementation and bitgen completed after the final RTL and constraint updates."
 }

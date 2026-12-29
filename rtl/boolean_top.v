@@ -1,21 +1,21 @@
 `timescale 1ns/1ps
 module boolean_top(
-    input clk, restart, bars, ps2_clk, ps2_dat, input [5:0] sw,
+    input clk, restart, level_back, bars, ps2_clk, ps2_dat, input [5:0] sw,
     output [3:0] D0_AN, output [7:0] D0_SEG,
     output hdmi_clk_p,hdmi_clk_n, output [2:0] hdmi_tx_p,hdmi_tx_n);
     wire pixel, fast, locked;
     clock_gen clocks(clk,pixel,fast,locked);
     (* ASYNC_REG="TRUE" *) reg [2:0] startup=7;
-    (* ASYNC_REG="TRUE" *) reg [7:0] meta=0, sync=0;
+    (* ASYNC_REG="TRUE" *) reg [8:0] meta=0, sync=0;
     always @(posedge pixel or negedge locked)
         if (!locked) startup <= 7;
         else startup <= {startup[1:0],1'b0};
     always @(posedge pixel) begin
-        meta <= {restart,bars,sw};
+        meta <= {restart,level_back,bars,sw};
         sync <= meta;
     end
     wire reset=startup[2];
-    wire input_reset=reset || sync[7];
+    wire input_reset=reset || sync[8];
     wire [7:0] code;
     wire valid,error;
     wire [9:0] keyboard;
@@ -28,7 +28,7 @@ module boolean_top(
     wire [23:0] rgb;
     video_timing timing(pixel,!startup[2],px,py,hs,vs,de,tick);
     game_scene scene(pixel,reset,tick,{keyboard[9:6],(keyboard[5:0]|sync[5:0])},
-                     sync[7],sync[6],px,py,seconds,rgb);
+                     sync[8],sync[7],sync[6],px,py,seconds,rgb);
     sevenseg timer(pixel,seconds,D0_AN,D0_SEG);
     reg [26:0] stream;
     always @(posedge pixel) stream <= {hs,vs,de,rgb};
