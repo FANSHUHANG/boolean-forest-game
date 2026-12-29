@@ -1,6 +1,6 @@
 # Vivado 2018.2 发布验证记录
 
-验证日期为 2026-12-27，工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618。测试与构建在独立发布工作副本中进行，未覆盖原开发目录的未提交修改。
+验证日期为 2026-12-29，工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618。测试与构建在独立发布工作副本中进行，未覆盖原开发目录的未提交修改。
 
 ## 结论与已知问题
 
@@ -38,19 +38,19 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 ## 工程与 bit 构建
 
-在独立发布工程中实际完成综合、布局布线和 bit 生成。报告导出最初因 2018.2 不支持 `report_timing_summary -force` 而中止，已移除报告命令中的该参数，并将导出与检查提取为 `scripts/export_2018.tcl`，随后单独执行成功。最终 `build_2018.tcl` 会调用同一个导出脚本。本次没有在这次报告脚本修正后重复综合与布局布线。[阶段输出摘录](validation/build_stages.txt) 保留了完成标记、首次导出错误和最终导出成功标记。
+在独立发布工程中实际完成综合、布局布线和 bit 生成。报告导出最初因 2018.2 不支持 `report_timing_summary -force` 而中止，已移除报告命令中的该参数，并将导出与检查提取为 `scripts/export_2018.tcl`，随后单独执行成功。最终 `build_2018.tcl` 会调用同一个导出脚本。本次在最终 RTL 修改后重新完成了综合、布局布线、报告导出和 bit 覆盖生成。[阶段输出摘录](validation/build_stages.txt) 保留了完成标记、首次导出错误和最终导出成功标记。
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 9.032 ns / 0.117 ns |
+| 已约束路径 WNS / WHS | 8.535 ns / 0.103 ns |
 | TNS / THS | 0 / 0 |
 | 布线错误 | 0 |
 | DRC / 方法学违规 | 0 / 0 |
-| LUT / 寄存器 | 8872 / 891 |
+| LUT / 寄存器 | 8886 / 884 |
 | BRAM / DSP | 0 / 0 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `874f973dd0a16daea411784ede6f2e4688e9a9baa69f8f1433c7d098f3c06e85` |
+| bit SHA-256 | `37072cfe2afb653dc15c29dddb672de43db2142982a3865661fa7125296cdaa9` |
 
 随附 [bit](../outputs/boolean_top_2018.bit)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 

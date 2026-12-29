@@ -52,6 +52,11 @@ module tb_visual;
         if(c3!==24'h87508e) $fatal(1,"lift rail mismatch");
         x=500; y=448; #1;
         if(c3!==24'hfff1c6) $fatal(1,"lift platform mismatch");
+        // Level 3 keeps the level-two countdown digits and separator.
+        x=306; y=4; #1;
+        if(c3!==24'hffe77e) $fatal(1,"countdown digit mismatch");
+        x=319; y=9; #1;
+        if(c3!==24'hffe77e) $fatal(1,"countdown separator mismatch");
         // Ensure direction and movement really produce distinct artwork.
         ma=0; face_a=1; anim=0; team=0;
         for(yy=0;yy<16;yy=yy+1) for(xx=0;xx<16;xx=xx+1) begin

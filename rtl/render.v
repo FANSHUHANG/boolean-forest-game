@@ -172,19 +172,40 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
     wire upper_pressed=(ay+(16+size_a)==344 && ax<432 && ax+(16+size_a)>400) ||
                        (by+(16+size_b)==344 && bx<432 && bx+(16+size_b)>400);
     wire [4:0] u=x[4:0], v=y[4:0];
+    wire [4:0] brick=x[4:0]^{y[4],4'b0};
+    wire [3:0] row=y[3:0];
     wire [9:0] bar_end=50+{seconds,2'b0};
+    wire [6:0] minute=seconds>=60 ? seconds-60 : seconds;
+    wire [3:0] tens=minute>=50 ? 5 : minute>=40 ? 4 : minute>=30 ? 3 :
+                    minute>=20 ? 2 : minute>=10 ? 1 : 0;
+    wire [3:0] digit=x<302 ? 0 : x<320 ? seconds>=60 : x<341 ? tens : minute-tens*10;
+    wire [9:0] tx=x<302 ? x-284 : x<320 ? x-302 : x<341 ? x-326 : x-343;
+    function [14:0] num;
+        input [3:0] n;
+        case(n)
+            0:num=15'b111_101_101_101_111; 1:num=15'b010_110_010_010_111;
+            2:num=15'b111_001_111_100_111; 3:num=15'b111_001_111_001_111;
+            4:num=15'b101_101_111_001_001; 5:num=15'b111_100_111_001_111;
+            6:num=15'b111_100_111_101_111; 7:num=15'b111_001_010_010_010;
+            8:num=15'b111_101_111_101_111; default:num=15'b111_101_111_001_111;
+        endcase
+    endfunction
+    wire [14:0] bits=num(digit);
     always @* begin
         // Same recessed masonry used by temple_view.
         rgb=y<96 ? 24'h36381d : y<288 ? 24'h2c3019 : 24'h272a17;
         if(x[6]^y[5]) rgb=rgb+24'h030301;
+        if(brick==0 || row==0) rgb=rgb-24'h090905;
+        else if(row==1) rgb=rgb+24'h030302;
 
-        // Map solids and the original level 3 upper ledge.
+        // Map solids and the original level 3 upper ledge. The 16-pixel
+        // mortar rhythm follows level two instead of broad 32-pixel blocks.
         if(tile==1) begin
             rgb=(x[5]^y[4]) ? 24'h897045 : 24'h967c50;
-            if(u==0 || v==0) rgb=24'h58462d;
-            else if(u==1 || v==1) rgb=24'hb69a60;
+            if(row[2:0]==0 || brick==0) rgb=24'h58462d;
+            else if(row[2:0]==1 || brick==1) rgb=24'hb69a60;
             if(y<34 || y>=448) rgb=24'h645335;
-            if(u==0 || v==0) rgb=24'h312a1e;
+            if(brick==0 || row==0) rgb=24'h312a1e;
         end
         if(tile==12 && y>=344) begin
             rgb=y<347 ? 24'hf8d482 : y<351 ? 24'hcaa463 : 24'h503b29;
@@ -228,6 +249,10 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
 
         if(x>=50 && x<410 && y>=22 && y<30)
             rgb=x>=bar_end ? 24'h454329 : seconds<=10 ? 24'hff4769 : 24'hffcf84;
+        if(y>=4 && y<24 && tx<12 && bits[14-(y-4)/4*3-tx[3:2]])
+            rgb=24'hffe77e;
+        if(x>=318 && x<=321 && ((y>=8 && y<12)||(y>=16 && y<20)))
+            rgb=24'hffe77e;
         if(state==3 && (y<5 || y>474 || x<5 || x>634)) rgb=24'hff4f25;
         if(oa && pa) rgb=ca;
         if(ob && pb) rgb=cb;
