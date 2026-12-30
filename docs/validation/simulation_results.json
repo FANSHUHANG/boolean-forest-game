@@ -31,7 +31,8 @@
         "TEST_PASS"
       ],
       "observed_markers": [],
-      "log": "tb_level2.txt"
+      "log": "tb_level2.txt",
+      "observed_failure": "Fatal: route death/timeout frame=441 A=44,448 B=44,412 lifts=392,280 state=3 crate=362,128"
     },
     {
       "test": "tb_resize",
@@ -100,5 +101,5 @@
       "log": "tb_navigation.txt"
     }
   ],
-  "latest_run_note": "2026-12-30: seven selected tests passed after the level 1 visual update. tb_visual passed again after adding level 1 countdown assertions. tb_level2 was not rerun and retains its earlier known failure."
+  "latest_run_note": "2026-12-30: Vivado 2018.2 full eight-test regression after the level 3 resize/platform update. Seven tests passed. tb_level2 retained its known route failure at frame 441."
 }

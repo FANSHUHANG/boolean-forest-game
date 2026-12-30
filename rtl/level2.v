@@ -10,7 +10,7 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     wire [23:0] old_rgb,new_rgb;
     wire [1:0] selected,motion_a,motion_b,level_id;
     wire anim_frame,face_a,face_b;
-    wire [4:0] size_a,size_b;
+    wire [5:0] size_a,size_b;
     wire lift_moving,lift_up;
     wire [8:0] lift_y;
     reg active,prev_enter,prev_restart;

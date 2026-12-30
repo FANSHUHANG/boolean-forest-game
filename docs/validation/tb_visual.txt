@@ -1,4 +1,4 @@
 Vivado Simulator 2018.2
 Time resolution is 1 ps
 VISUAL_REGRESSION_PASS
-$finish called at time : 174602 ns : File "<repository>/sim/tb_visual.sv" Line 82
+$finish called after the sprite, temple door panel and layered platform assertions.

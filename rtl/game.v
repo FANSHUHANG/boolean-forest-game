@@ -5,7 +5,7 @@ module game #(parameter HZ=25000000, FRAME_CLOCKS=420000)(
     output wire door, output reg [2:0] state, output reg [6:0] seconds,
     output reg [1:0] selected, output reg anim_frame,
     output wire [1:0] motion_a,motion_b, output wire face_a,face_b,
-    output wire [1:0] level_id, output wire [4:0] size_a,size_b,
+    output wire [1:0] level_id, output wire [5:0] size_a,size_b,
     output reg [8:0] lift_y, output wire lift_moving,lift_up);
     localparam MENU=0, READY=1, PLAY=2, PAUSE=3, WIN=4, LOST=5, SOON=6;
     reg [4:0] freeze;
@@ -54,11 +54,11 @@ module game #(parameter HZ=25000000, FRAME_CLOCKS=420000)(
     assign db=current_level==3 ? d3 : db1;
     assign face_a=current_level==3 ? fa3 : fa1;
     assign face_b=current_level==3 ? fb3 : fb1;
-    wire high_switch_a=current_level==3 && ga && ax<432 && ax+(16+size_a)>400 && ay+(16+size_a)==344;
-    wire high_switch_b=current_level==3 && gb && bx<432 && bx+(16+size_b)>400 && by+(16+size_b)==344;
+    wire high_switch_a=current_level==3 && ga && ax<432 && ax+(16+size_a)>400 && ay+(16+size_a)==328;
+    wire high_switch_b=current_level==3 && gb && bx<432 && bx+(16+size_b)>400 && by+(16+size_b)==328;
     assign lift_up=high_switch_a || high_switch_b;
     assign lift_moving=current_level==3 && lift_safe &&
-                       ((lift_up && lift_y>344) || (!lift_up && lift_y<448));
+                       ((lift_up && lift_y>328) || (!lift_up && lift_y<448));
     level3_physics l3(.clk(clk),.reset(reset||player_reset||current_level!=3),
         .step(step),.action_a(act_a),.action_b(act_b),.lift_y(lift_y),
         .lift_moving(lift_moving),.lift_up(lift_up),.ax(a3x),.ay(a3y),.bx(b3x),.by(b3y),
@@ -133,7 +133,7 @@ module game #(parameter HZ=25000000, FRAME_CLOCKS=420000)(
                     else if(ea && eb && (door || current_level==3)) state<=WIN;
                 end
                 if(tick && state==PLAY && current_level==3) begin
-                    if(lift_moving && lift_up && lift_y>344) lift_y<=lift_y-1'b1;
+                    if(lift_moving && lift_up && lift_y>328) lift_y<=lift_y-1'b1;
                     else if(lift_moving && !lift_up && lift_y<448) lift_y<=lift_y+1'b1;
                 end
                 if(tick && (state==PLAY || state==PAUSE)) begin

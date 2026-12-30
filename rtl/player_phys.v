@@ -158,7 +158,7 @@ module level3_physics(
     input clk, reset, step, input [2:0] action_a,action_b,
     input [8:0] lift_y, input lift_moving,lift_up,
     output reg [9:0] ax,bx, output reg [8:0] ay,by,
-    output reg [4:0] size_a,size_b, output wire ga,gb,ea,eb,done,
+    output reg [5:0] size_a,size_b, output wire ga,gb,ea,eb,done,
     output reg face_a,face_b, output wire [1:0] motion_a,motion_b,
     output wire lift_safe);
     reg [4:0] phase;
@@ -172,6 +172,7 @@ module level3_physics(
     wire scale_tick=scale_div==0;
     reg [8:0] old_lift;
     reg signed [2:0] carry;
+    localparam MAX_SIZE=32;
     wire [5:0] wa=6'd16+size_a, wb=6'd16+size_b;
 
     function overlap(input integer x0,y0,w0,h0,x1,y1,w1,h1);
@@ -179,8 +180,8 @@ module level3_physics(
     endfunction
     function blocked(input integer xx,yy,ww,hh,ly);
         blocked=xx<32 || xx+ww>608 || yy<32 || yy+hh>448 ||
-            overlap(xx,yy,ww,hh,288,344,192,16) ||
-            overlap(xx,yy,ww,hh,544,344,64,16) ||
+            overlap(xx,yy,ww,hh,288,328,192,16) ||
+            overlap(xx,yy,ww,hh,544,328,64,16) ||
             overlap(xx,yy,ww,hh,480,ly,64,8);
     endfunction
     wire atop=ax<bx+wb && bx<ax+wa && ay+wa==by;
@@ -188,8 +189,8 @@ module level3_physics(
     assign ga=blocked(ax,ay+1,wa,wa,lift_y) || atop;
     assign gb=blocked(bx,by+1,wb,wb,lift_y) || btop;
     // Door ownership follows the foot center, including enlarged bodies.
-    assign ea=ax+(wa>>1)>=544 && ax+(wa>>1)<576 && ay+wa==344;
-    assign eb=bx+(wb>>1)>=576 && bx+(wb>>1)<608 && by+wb==344;
+    assign ea=ax+(wa>>1)>=544 && ax+(wa>>1)<576 && ay+wa==328;
+    assign eb=bx+(wb>>1)>=576 && bx+(wb>>1)<608 && by+wb==328;
     assign done=phase==28;
     assign motion_a=!ga ? (va[15] ? 2 : 3) : (aa[0]^aa[1]) ? 1 : 0;
     assign motion_b=!gb ? (vb[15] ? 2 : 3) : (bb[0]^bb[1]) ? 1 : 0;
@@ -211,13 +212,14 @@ module level3_physics(
                      !overlap(ax,carry_ay,wa,wa,bx,carry_by,wb,wb);
 
     integer nax,nay,nbx,nby,nwa,nwb,cx,cy,other_y,shift,next_width;
-    reg [4:0] nsa,nsb; reg rider,valid;
+    reg [5:0] nsa,nsb; reg rider,valid;
     always @* begin
         nax=ax; nay=ay; nbx=bx; nby=by; nwa=wa; nwb=wb;
         nsa=size_a; nsb=size_b;
         cx=0; cy=0; other_y=0; shift=0; next_width=16; rider=0; valid=0;
 
-        if(scale_tick && ((target_a && nsa<16) || (!target_a && nsa>0))) begin
+        if(scale_tick && ((target_a && plus_a && nsa<MAX_SIZE) ||
+                          (!target_a && minus_a && nsa>0))) begin
             // Validate each intermediate square and carry a supported teammate.
             shift=target_a ? -2 : 2;
             next_width=nwa-shift;
@@ -233,7 +235,8 @@ module level3_physics(
             end
         end
 
-        if(scale_tick && ((target_b && nsb<16) || (!target_b && nsb>0))) begin
+        if(scale_tick && ((target_b && plus_b && nsb<MAX_SIZE) ||
+                          (!target_b && minus_b && nsb>0))) begin
             // Validate each intermediate square and carry a supported teammate.
             shift=target_b ? -2 : 2;
             next_width=nwb-shift;

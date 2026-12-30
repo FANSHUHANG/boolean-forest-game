@@ -3,12 +3,12 @@ module tb_visual;
     reg [9:0] x=0,y=0;
     reg [9:0] ax=128,bx=192;
     reg [8:0] ay=240,by=240;
-    reg [4:0] size_a=0,size_b=0;
+    reg [5:0] size_a=0,size_b=0;
     reg [1:0] ma=0,mb=0;
     reg face_a=1,face_b=1,anim=0;
     wire [23:0] c1,c3;
     render r1(x,y,ax,bx,10'd352,ay,by,9'd424,1'b0,3'd2,7'd90,1'b0,
-        2'd0,ma,mb,anim,face_a,face_b,2'd1,5'd0,5'd0,9'd448,c1);
+        2'd0,ma,mb,anim,face_a,face_b,2'd1,6'd0,6'd0,9'd448,c1);
     render r3(x,y,ax,bx,10'd352,ay,by,9'd424,1'b0,3'd2,7'd90,1'b0,
         2'd2,ma,mb,anim,face_a,face_b,2'd3,size_a,size_b,9'd448,c3);
     reg [3:0] sx=0,sy=0;
@@ -39,7 +39,7 @@ module tb_visual;
         // Every intermediate square uses floor(local*16/width) on both axes.
         for(t=0;t<2;t=t+1) for(m=0;m<4;m=m+1)
         for(f=0;f<2;f=f+1) for(a=0;a<2;a=a+1)
-        for(scale=0;scale<=16;scale=scale+2) begin
+        for(scale=0;scale<=32;scale=scale+2) begin
             team=t; ma=m; mb=m; face_a=f; face_b=f; anim=a;
             size_a=scale; size_b=scale;
             for(yy=0;yy<16+scale;yy=yy+1) for(xx=0;xx<16+scale;xx=xx+1) begin
@@ -56,7 +56,26 @@ module tb_visual;
         if(c3!==24'hffe5bb) $fatal(1,"minus button symbol mismatch");
         x=240; y=418; #1;
         if(c3!==24'hffe5bb) $fatal(1,"plus button symbol mismatch");
-        x=486; y=344; #1;
+        x=300; y=328; #1;
+        if(c3!==24'hfff1c6) $fatal(1,"raised level three platform top highlight mismatch");
+        // The two exits are framed by substantial team-colored temple walls.
+        // Sample the masonry away from the lintels and door openings.
+        x=550; y=286; #1;
+        if(c3!==24'hffb65f) $fatal(1,"orange temple wall cap missing got=%h",c3);
+        x=574; y=300; #1;
+        if(c3!==24'hbd5940 && c3!==24'hd56c45) $fatal(1,"orange temple wall face missing got=%h",c3);
+        x=582; y=286; #1;
+        if(c3!==24'h8beaff) $fatal(1,"cyan temple wall cap missing got=%h",c3);
+        x=577; y=300; #1;
+        if(c3!==24'h397e91 && c3!==24'h438da0) $fatal(1,"cyan temple wall face missing got=%h",c3);
+        // The landing retains the layered cap, sandstone body and shadowed base.
+        x=550; y=329; #1;
+        if(c3!==24'hf8d482) $fatal(1,"landing sandstone body missing got=%h",c3);
+        x=550; y=335; #1;
+        if(c3!==24'h897045 && c3!==24'h967c50 && c3!==24'hb69a60) $fatal(1,"landing masonry detail missing got=%h",c3);
+        x=550; y=342; #1;
+        if(c3!==24'h503b29) $fatal(1,"landing shadow layer missing got=%h",c3);
+        x=486; y=328; #1;
         if(c3!==24'h87508e) $fatal(1,"lift rail mismatch");
         x=500; y=448; #1;
         if(c3!==24'hfff1c6) $fatal(1,"lift platform mismatch");

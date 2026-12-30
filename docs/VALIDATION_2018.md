@@ -4,11 +4,11 @@
 
 ## 结论与已知问题
 
-**当前结果为七组指定测试通过、第二关完整自动路线失败。不能声称全部三关回归通过。**
+**当前八组回归中七组通过，第二关自动路线仍在毒液跳跃处失败。**
 
-本轮将第一关背景、平台、角色和顶部数字倒计时统一为现有神庙风格。仅修改画面输出与视觉测试，保留第一关地图、碰撞、按键、推箱开墙和出口逻辑，HDMI HDL 与板级约束未变。迁移阶段曾为匹配第二关每帧 2 像素移动与短跳，调整测试台的移动帧数和右侧台阶路线，未更改游戏物理参数，也未删除失败断言。
+本轮统一第三关门与平台的神庙石砖外观，补足橙青实体墙面、内外门框、亮色平台顶沿、分段石砖侧面和底部阴影。另保留角色放大和平台高度调整。放大上限从 32×32 提高到 48×48 像素，即原始 16×16 角色的三倍。只有角色脚底持续压住“+”按钮时才增长，离开按钮后立即暂停，回到按钮会继续增长。上层平台、出口地面和升降终点均上移 16 像素，相关碰撞、渲染及按键路线同步更新。缩小按钮仍可将角色恢复到正常尺寸。
 
-2026-12-30 重新执行七组指定测试并通过，随后为第一关数字倒计时补充断言并单独复跑 `tb_visual` 通过。`tb_level2` 本轮未重跑，下述失败沿用此前已知结果。
+2026-12-30 使用 Windows Vivado 2018.2 重跑全部八组回归。`tb_game`、`tb_resize`、`tb_visual`、`tb_controls`、`tb_feel`、`tb_static_level` 和 `tb_navigation` 通过。`tb_level2` 保留原有失败断言，并在毒液跳跃段复现失败。新增断言覆盖角色放大上限、离开按钮时暂停、回到按钮后继续增长、上层平台渲染和升降平台的新终点高度。本次视觉回归还检查了橙色与青色实体门墙、门框颜色层次，以及平台顶沿、砖石侧面和底部阴影。
 
 `tb_level2` 从菜单选择第二关，经 PS/2 串行按键驱动。在当前测试的第 441 帧，红方从低层右侧尝试向左跨越毒液时触发死亡，测试以 `route death/timeout` 失败。此前红方到达 x=416、y=376，跳跃后在 x=344、y=375 附近仍未跨出毒液碰撞区域，随后回到出生点。完整路线没有使用坐标注入。
 
@@ -18,10 +18,10 @@
 
 | 测试台 | 结果 | 本次范围 |
 | --- | --- | --- |
-| tb_game | PASS | 第一、三关按键路线、机关与主回归 |
+| tb_game | PASS | 第一关和第三关按键合作路线，含放大、按钮、上层平台、升降机关 |
 | tb_level2 | FAIL | 菜单与 PS/2 输入成功，毒液跳跃处失败，后续段未执行 |
-| tb_resize | PASS | 尺寸变化、载人平台和 3000 帧固定种子随机输入等断言 |
-| tb_visual | PASS | 第一关神庙背景、平台、角色与倒计时，以及第三关缩放、按钮、升降台等像素断言 |
+| tb_resize | PASS | 48×48 放大上限、按钮按压门控、暂停与继续、角色支撑和固定种子随机输入 |
+| tb_visual | PASS | 第三关角色映射、按钮、橙青门墙、石砖平台层次及升降轨道像素检查 |
 | tb_controls | PASS | PS/2 接收、扩展键与译码相关断言 |
 | tb_feel | PASS | 急停、跳跃缓冲、离台宽容等断言 |
 | tb_static_level | PASS | 一帧 800×525 回绕与有效视频区域 |
@@ -40,19 +40,19 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 ## 工程与 bit 构建
 
-在独立发布工程中实际完成综合、布局布线和 bit 生成。迁移阶段的报告导出曾因 2018.2 不支持 `report_timing_summary -force` 而中止，已移除该参数。最终 `build_2018.tcl` 调用 `scripts/export_2018.tcl` 导出报告并检查结果。本次在第一关最终 RTL 修改后重新完成综合、布局布线、报告导出和 bit 覆盖生成。[阶段输出摘录](validation/build_stages.txt) 保存本次构建完成标记。
+在 Vivado 2018.2 中重新完成综合、布局布线、报告导出和 bit 覆盖生成。构建使用 `scripts/build_2018.tcl` 与 `scripts/export_2018.tcl`。[阶段输出摘录](validation/build_stages.txt) 记录本次构建结果。
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 6.803 ns / 0.098 ns |
+| 已约束路径 WNS / WHS | 7.945 ns / 0.122 ns |
 | TNS / THS | 0 / 0 |
 | 布线错误 | 0 |
 | DRC / 方法学违规 | 0 / 0 |
-| LUT / 寄存器 | 8980 / 899 |
+| LUT / 寄存器 | 9284 / 910 |
 | BRAM / DSP | 0 / 0 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `7c8ae78b28467c7320608123231173b904a84a6b82a3c235d8e04690a66f60bf` |
+| bit SHA-256 | `bb99e5432db51c8eebf0625598ea39685bcfd5a9159afd6db2a4ea675938eb05` |
 
 随附 [bit](../outputs/boolean_top_2018.bit)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 
@@ -76,4 +76,4 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 ## 历史证据
 
-旧版 2025 报告位于 `outputs/bitstream_fix/` 与 `outputs/level2/`。它们的工具版本、源码和数值属于历史阶段。本轮从最新 `tb_game` 的 RTL 像素输出重新生成 `outputs/game/level1.png`、`level1_wall_open.png` 和 `ready.png`，其余 PNG 仍属于历史版本。历史资料入口见 [docs/history](history/README.md)。
+旧版 2025 报告位于 `outputs/bitstream_fix/` 与 `outputs/level2/`。它们的工具版本、源码和数值属于历史阶段。本轮从最新 `tb_game` 的 RTL 像素输出重新生成 `outputs/game/level1.png`、`level1_wall_open.png` 和 `ready.png`，本轮还从 RTL 重新生成第三关门墙与平台预览图 `outputs/game/level3.png`。其他 PNG 仍属于历史版本。历史资料入口见 [docs/history](history/README.md)。

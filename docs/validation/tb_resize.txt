@@ -1,4 +1,4 @@
 Vivado Simulator 2018.2
 Time resolution is 1 ps
 RESIZE_REGRESSION_PASS
-$finish called at time : 4583120 ns : File "<repository>/sim/tb_resize.sv" Line 120
+$finish called at time : 4807520 ns : File "<repository>/sim/tb_resize.sv" Line 121

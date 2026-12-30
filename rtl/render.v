@@ -2,7 +2,7 @@
 module render(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box_y,
               input door,input [2:0] state,input [6:0] seconds,input bars,
               input [1:0] selected,input [1:0] motion_a,motion_b,input anim_frame,
-              input face_a,face_b,input [1:0] level_id,input [4:0] size_a,size_b,
+              input face_a,face_b,input [1:0] level_id,input [5:0] size_a,size_b,
               input [8:0] lift_y, output reg [23:0] rgb);
     wire [23:0] level1_rgb;
     render_level1_original level1_scene(x,y,ax,bx,box_x,ay,by,box_y,door,
@@ -42,8 +42,8 @@ module render(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box_y,
     wire plate=plate_minus || plate_plus;
     wire [4:0] u=x[4:0];
     wire pressed=plate_minus ? press_minus : press_plus;
-    wire upper_pressed=(ay+(16+size_a)==344 && ax<432 && ax+(16+size_a)>400) ||
-                       (by+(16+size_b)==344 && bx<432 && bx+(16+size_b)>400);
+    wire upper_pressed=(ay+(16+size_a)==328 && ax<432 && ax+(16+size_a)>400) ||
+                       (by+(16+size_b)==328 && bx<432 && bx+(16+size_b)>400);
     function [34:0] glyph(input [7:0] ch);
         case(ch)
           "A": glyph=35'b01110_10001_10001_11111_10001_10001_10001;
@@ -141,7 +141,7 @@ endmodule
 module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
               input [2:0] state,input [6:0] seconds,input bars,
               input [1:0] motion_a,motion_b,input anim_frame,input face_a,face_b,
-              input [4:0] size_a,size_b,input [8:0] lift_y,
+              input [5:0] size_a,size_b,input [8:0] lift_y,
               output reg [23:0] rgb);
     wire [3:0] tile;
     map_rom scenery(2'd3,x[9:5],y[8:5],tile);
@@ -198,8 +198,7 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
         if(brick==0 || row==0) rgb=rgb-24'h090905;
         else if(row==1) rgb=rgb+24'h030302;
 
-        // Map solids and the original level 3 upper ledge. The 16-pixel
-        // mortar rhythm follows level two instead of broad 32-pixel blocks.
+        // Temple masonry uses the same alternating sandstone blocks as level two.
         if(tile==1) begin
             rgb=(x[5]^y[4]) ? 24'h897045 : 24'h967c50;
             if(row[2:0]==0 || brick==0) rgb=24'h58462d;
@@ -207,13 +206,18 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
             if(y<34 || y>=448) rgb=24'h645335;
             if(brick==0 || row==0) rgb=24'h312a1e;
         end
-        if(tile==12 && y>=344) begin
-            rgb=y<347 ? 24'hf8d482 : y<351 ? 24'hcaa463 : 24'h503b29;
-            if(y>=351 && u==0) rgb=24'h372836;
-        end
-        if(((x>=288 && x<480) || (x>=544 && x<608)) && y>=344 && y<360) begin
-            rgb=y<347 ? 24'hf8d482 : y<351 ? 24'hcaa463 : 24'h503b29;
-            if(y>=351 && u==0) rgb=24'h372836;
+        // Upper ledge and exit landing share the level-two layered stone trim.
+        if(((x>=288 && x<480) || (x>=544 && x<608)) && y>=328 && y<344) begin
+            if(y==328) rgb=24'hfff1c6;
+            else if(y<331) rgb=24'hf8d482;
+            else if(y<334) rgb=24'hcaa463;
+            else if(y<341) begin
+                rgb=(x[4]^y[2]) ? 24'h897045 : 24'h967c50;
+                if(y==334 || x[3:0]==0) rgb=24'h58462d;
+                else if(y==335) rgb=24'hb69a60;
+            end else if(y<343) rgb=24'h503b29;
+            else rgb=24'h312a1e;
+            if(y>=334 && y<341 && x[3:0]==1) rgb=24'hcaa463;
         end
 
         // Original third-level resize buttons, with temple colors and layers.
@@ -228,23 +232,51 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
         end
 
         // Original high switch and elevator rails, using temple highlights.
-        if(x>=400 && x<432 && y>=340 && y<344) rgb=24'hfff1c6;
-        if(x>=404 && x<428 && y>=(upper_pressed ? 340 : 336) && y<343)
+        if(x>=400 && x<432 && y>=324 && y<328) rgb=24'hfff1c6;
+        if(x>=404 && x<428 && y>=(upper_pressed ? 324 : 320) && y<327)
             rgb=upper_pressed ? 24'hffcf84 : 24'hcf55f5;
         if(x>=412 && x<=420 && y>=319 && y<=322) rgb=24'hffe5bb;
         if(x>=415 && x<=417 && y>=317 && y<=330) rgb=24'hffe5bb;
-        if((x==486 || x==537) && y>=344 && y<456 && y[2:0]<4) rgb=24'h87508e;
+        if((x==486 || x==537) && y>=328 && y<456 && y[2:0]<4) rgb=24'h87508e;
         if(x>=480 && x<544 && y>=lift_y && y<lift_y+8) begin
             rgb=y<lift_y+3 ? 24'hfff1c6 : 24'h372836;
             if(y>=lift_y+3 && u==0) rgb=24'h503b29;
         end
 
-        // Temple-style exits at the original third-level locations.
-        if(x>=544 && x<608 && y>=300 && y<344) begin
-            rgb=24'h242019;
-            if(u<3 || u>=29 || y<303) rgb=x<576 ? 24'hff6638 : 24'h69e8ff;
-            else if(u==4 || u==27 || y==304) rgb=x<576 ? 24'ha34b58 : 24'h447bb7;
-            if(u>=23 && u<=24 && y>=323 && y<=325) rgb=24'hffe5bb;
+        // Twin temple doors sit inside broad team-colored masonry panels.
+        if(x>=544 && x<608 && y>=284 && y<328) begin
+            if(x<576) begin
+                rgb=(y[3]^x[3]) ? 24'hbd5940 : 24'hd56c45;
+                if(y<287) rgb=24'hffb65f;
+                if(x==544 || x==575 || y==284 || y==327) rgb=24'h603b39;
+                if(y>=288 && y<292) rgb=24'hf08a50;
+                if(x>=548 && x<573 && y>=292 && y<328) begin
+                    rgb=24'hc67647;
+                    if(x==548 || x==572 || y==292) rgb=24'hff9b55;
+                    else if(x==550 || x==570 || y==294) rgb=24'hae5260;
+                    else if(x>=552 && x<569 && y>=296) rgb=24'h25232d;
+                    if(x>=554 && x<567 && y>=299 && y<324 && x[2:0]==0)
+                        rgb=24'h342832;
+                    if(x>=565 && x<=567 && y>=310 && y<=313) rgb=24'hffe5bb;
+                end
+                if((x==546 || x==573) && y>=296 && y<324 && y[2:0]<4) rgb=24'hffcf84;
+            end else begin
+                rgb=(y[3]^x[3]) ? 24'h397e91 : 24'h438da0;
+                if(y<287) rgb=24'h8beaff;
+                if(x==576 || x==607 || y==284 || y==327) rgb=24'h263c54;
+                if(y>=288 && y<292) rgb=24'h64c7d6;
+                if(x>=579 && x<604 && y>=292 && y<328) begin
+                    rgb=24'h438da0;
+                    if(x==579 || x==603 || y==292) rgb=24'h79e8f0;
+                    else if(x==581 || x==601 || y==294) rgb=24'h477e9d;
+                    else if(x>=583 && x<600 && y>=296) rgb=24'h202733;
+                    if(x>=585 && x<598 && y>=299 && y<324 && x[2:0]==0)
+                        rgb=24'h2d3441;
+                    if(x>=585 && x<=587 && y>=310 && y<=313) rgb=24'hffe5bb;
+                end
+                if((x==578 || x==605) && y>=296 && y<324 && y[2:0]<4) rgb=24'hb2f4eb;
+            end
+            if(y>=324 && y<328 && (x==548 || x==572 || x==579 || x==603)) rgb=24'hfff1c6;
         end
 
         if(x>=50 && x<410 && y>=22 && y<30)
