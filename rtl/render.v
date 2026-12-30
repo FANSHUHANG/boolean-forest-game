@@ -273,6 +273,8 @@ module render_level1_original(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box
     wire [3:0] tile;
     map_rom scenery(2'd1,x[9:5],y[8:5],tile);
     wire [4:0] u=x[4:0], v=y[4:0];
+    wire [4:0] brick=x[4:0]^{y[4],4'b0};
+    wire [3:0] row=y[3:0];
     wire [9:0] dx=x-ax,dy=y-ay,ex=x-bx,ey=y-by;
     wire pa=dx<16 && dy<16, pb=ex<16 && ey<16;
     wire [9:0] qx=x-box_x,qy=y-box_y;
@@ -283,14 +285,30 @@ module render_level1_original(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box
     wire [3:0] sprite_bx=ex[3:0],sprite_by=ey[3:0];
     wire opaque_a,opaque_b;
     wire [23:0] color_a,color_b;
-    player_sprite sprite_a(sprite_ax,sprite_ay,motion_a,anim_frame,face_a,1'b0,opaque_a,color_a);
-    player_sprite sprite_b(sprite_bx,sprite_by,motion_b,anim_frame,face_b,1'b1,opaque_b,color_b);
-    wire [7:0] ridge=x[8] ? ~x[7:0]:x[7:0];
-    wire [7:0] nearer=x[7:0]+8'd52;
-    wire [6:0] hill=nearer[7] ? nearer[6:0]:~nearer[6:0];
-    wire [9:0] sunx=x>395 ? x-395:395-x, suny=y>164 ? y-164:164-y;
+    temple_sprite sprite_a(sprite_ax,sprite_ay,1'b0,face_a,motion_a,anim_frame,color_a);
+    temple_sprite sprite_b(sprite_bx,sprite_by,1'b1,face_b,motion_b,anim_frame,color_b);
+    assign opaque_a=color_a!=0;
+    assign opaque_b=color_b!=0;
+    wire [6:0] arch=x[6:0]<64 ? 63-x[6:0] : x[6:0]-64;
+    wire [6:0] arch_y=y[6:0];
     wire [3:0] tooth=u[3] ? ~u[2:0]:u[2:0];
     wire [9:0] bar_end=50+{seconds,2'b0};
+    wire [6:0] minute=seconds>=60 ? seconds-60 : seconds;
+    wire [3:0] tens=minute>=50 ? 5 : minute>=40 ? 4 : minute>=30 ? 3 :
+                    minute>=20 ? 2 : minute>=10 ? 1 : 0;
+    wire [3:0] digit=x<302 ? 0 : x<320 ? seconds>=60 : x<341 ? tens : minute-tens*10;
+    wire [9:0] timer_x=x<302 ? x-284 : x<320 ? x-302 : x<341 ? x-326 : x-343;
+    function [14:0] num;
+        input [3:0] n;
+        case(n)
+            0:num=15'b111_101_101_101_111; 1:num=15'b010_110_010_010_111;
+            2:num=15'b111_001_111_100_111; 3:num=15'b111_001_111_001_111;
+            4:num=15'b101_101_111_001_001; 5:num=15'b111_100_111_001_111;
+            6:num=15'b111_100_111_101_111; 7:num=15'b111_001_010_010_010;
+            8:num=15'b111_101_111_101_111; default:num=15'b111_101_111_001_111;
+        endcase
+    endfunction
+    wire [14:0] bits=num(digit);
     // Five columns per letter, one blank column between letters.
     function [34:0] glyph(input [7:0] ch);
         case(ch)
@@ -339,32 +357,39 @@ module render_level1_original(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box
     wire ink=tx<352 && tx[4:0]<20 && ty<28 && bitmap[34-ty[4:2]*5-tx[4:2]];
 
     always @* begin
-        rgb = y<96 ? 24'h192046 : y<160 ? 24'h353366 :
-              y<208 ? 24'h714775 : y<240 ? 24'hb7637c : 24'hff956e;
-        if (y<160 && x[5:0]=={y[6:4],3'd5} && y[4:0]==x[9:5]) rgb=24'hfff6dd;
-        if (sunx<46 && suny<46 && sunx+suny<64 && (y<173 || y[2:0]!=0))
-            rgb=24'hffdb96;
-        if (y>192+(ridge>>1)) rgb=24'h453867;
-        if (y>262+hill) rgb=24'h282852;
-        if (y>340+(ridge>>2)) rgb=24'h171c39;
+        // Share level two's recessed masonry, arch rhythm and muted temple palette.
+        rgb=y<96 ? 24'h36381d : y<288 ? 24'h2c3019 : 24'h272a17;
+        if(x[6]^y[5]) rgb=rgb+24'h030301;
+        if(brick==0 || row==0) rgb=rgb-24'h090905;
+        else if(row==1) rgb=rgb+24'h030302;
+        if(arch<38 && arch_y>23 && arch_y+14>arch && arch_y<114)
+            rgb=arch>32 || arch_y<30 || arch_y+6<arch ? 24'h3d4024 : 24'h222513;
+        if((x[6:0]==33 && y[5:0]==43) || (x[7:0]==88 && y[6:0]==54))
+            rgb=anim_frame ? 24'hfff195 : 24'h988850;
         if(!menu && !soon) begin
         case(tile)
-          1: rgb=v<3 ? 24'h83efd5 : v<7 ? 24'h338c8b :
-                 (u==0 || v==31) ? 24'h12152b : 24'h303354;
-          2: if(v<12) rgb=v<3 ? 24'h9bf4d2 : v<7 ? 24'h309795 :
-                             u[3] ? 24'h234268:24'h19345a;
-          3: if(v+{tooth,2'b0}>=28) rgb=v<12 ? 24'hffe0aa:24'hff4769;
-          5: if(!door) rgb=u<3 || u>28 ? 24'h693850 :
-                         (u[3]^v[3]) ? 24'ha34b58:24'hda6559;
+          1: begin
+              rgb=v<3 ? 24'hf8d482 : v<7 ? 24'hcaa463 : 24'h967c50;
+              if(brick==0 || row==0) rgb=24'h312a1e;
+              if(v>=7 && (brick==0 || row[2:0]==0)) rgb=24'h503b29;
+          end
+          2: if(v<12) begin
+              rgb=v<3 ? 24'hf8d482 : v<7 ? 24'hcaa463 : 24'h967c50;
+              if(v>=7 && (brick==0 || row[2:0]==0)) rgb=24'h503b29;
+              if(v<7 && (brick==0 || row[2:0]==0)) rgb=24'h58462d;
+          end
+          3: if(v+{tooth,2'b0}>=28) rgb=v<12 ? 24'hf8d482:24'hff4769;
+          5: if(!door) rgb=u<3 || u>28 ? 24'h312a1e :
+                         (brick[2]^row[2]) ? 24'ha34b58:24'hcf6a58;
           6: begin
-              rgb=door ? 24'h197863:24'h314158;
-              if (u<2 || u>29 || v<2 || v>29) rgb=door ? 24'h78ffab:24'h778497;
-              if (u>=10 && u<=21 && (v==u || v+u==31 || v==u+1 || v+u==32)) rgb=24'hffffff;
+              rgb=door ? 24'h26301c:24'h242019;
+              if (u<2 || u>29 || v<2 || v>29) rgb=door ? 24'h69e8ff:24'hff6638;
+              if (u>=10 && u<=21 && (v==u || v+u==31 || v==u+1 || v+u==32)) rgb=24'hffe5bb;
           end
           7: begin
-              if(v>=26) rgb=24'h393951;
+              if(v>=26) rgb=24'h372836;
               if(v>=(door ? 29 : 24) && u>=1 && u<31)
-                  rgb=door ? 24'h78ffab : 24'hffcc48;
+                  rgb=door ? 24'h69e8ff : 24'hff9424;
           end
           default: ;
         endcase
@@ -374,8 +399,11 @@ module render_level1_original(input [9:0] x,y,ax,bx,box_x, input [8:0] ay,by,box
         if(opaque_a && pa) rgb=color_a;
         if(opaque_b && pb) rgb=color_b;
         if(y>=22 && y<30 && x>=50 && x<410)
-            rgb=x>=bar_end ? 24'h34385b : seconds<=10 ? 24'hff4769:24'h79efd1;
-        if(y>=20 && y<32 && x>=442 && x<454) rgb=door ? 24'h75ef98:24'hffcc48;
+            rgb=x>=bar_end ? 24'h454329 : seconds<=10 ? 24'hff4769:24'hffcf84;
+        if(y>=4 && y<24 && timer_x<12 && bits[14-(y-4)/4*3-timer_x[3:2]])
+            rgb=24'hffe77e;
+        if(x>=318 && x<=321 && ((y>=8 && y<12)||(y>=16 && y<20))) rgb=24'hffe77e;
+        if(y>=20 && y<32 && x>=442 && x<454) rgb=door ? 24'h69e8ff:24'hff9424;
         if(state==3 && (y<5 || y>474 || x<5 || x>634)) rgb=24'hff4769;
         end else begin
             if(x>=128 && x<512 && y>=80 && y<408) rgb=24'h192046;

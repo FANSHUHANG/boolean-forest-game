@@ -21,12 +21,20 @@ module tb_visual;
     integer diff_walk=0,diff_jump=0,diff_face=0;
     reg [24:0] idle [0:255];
     initial begin
-        // Level 3 uses the existing temple background and palette.
+        // Levels 1 and 3 share the temple masonry palette and texture.
         ax=48; bx=80; ay=432; by=432;
-        x=40; y=40; #1;
-        if(c3!==24'h393b1e) $fatal(1,"temple background palette mismatch");
-        x=200; y=200; #1;
-        if(c1===c3) $fatal(1,"level 3 still uses level 1 background");
+        x=105; y=40; #1;
+        if(c1!==24'h36381d) $fatal(1,"level 1 temple background mismatch");
+        if(c3!==24'h36381d) $fatal(1,"temple background palette mismatch");
+        if(c1!==c3) $fatal(1,"level 1 background differs from shared temple masonry");
+        // Preserve the original first-level platform location and give it the
+        // same sandstone cap used by the temple levels.
+        x=110; y=385; #1;
+        if(c1!==24'hf8d482) $fatal(1,"level 1 platform cap mismatch");
+        // First-level players use the existing temple sprite at the same pixel.
+        ax=128; bx=192; ay=240; by=240; sx=4; sy=9; team=0; #1;
+        x=132; y=249; #1;
+        if(c1!==expected) $fatal(1,"level 1 temple character mismatch got=%h expected=%h",c1,expected);
         ax=128; bx=192; ay=240; by=240;
         // Every intermediate square uses floor(local*16/width) on both axes.
         for(t=0;t<2;t=t+1) for(m=0;m<4;m=m+1)
@@ -52,10 +60,12 @@ module tb_visual;
         if(c3!==24'h87508e) $fatal(1,"lift rail mismatch");
         x=500; y=448; #1;
         if(c3!==24'hfff1c6) $fatal(1,"lift platform mismatch");
-        // Level 3 keeps the level-two countdown digits and separator.
+        // Levels 1 and 3 keep the level-two countdown digits and separator.
         x=306; y=4; #1;
+        if(c1!==24'hffe77e) $fatal(1,"level 1 countdown digit mismatch");
         if(c3!==24'hffe77e) $fatal(1,"countdown digit mismatch");
         x=319; y=9; #1;
+        if(c1!==24'hffe77e) $fatal(1,"level 1 countdown separator mismatch");
         if(c3!==24'hffe77e) $fatal(1,"countdown separator mismatch");
         // Ensure direction and movement really produce distinct artwork.
         ma=0; face_a=1; anim=0; team=0;
