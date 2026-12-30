@@ -24,12 +24,13 @@ module boolean_top(
 
     wire [9:0] px,py;
     wire hs,vs,de,tick;
-    wire [6:0] seconds;
+    wire [7:0] seconds;
+    wire level2_time;
     wire [23:0] rgb;
     video_timing timing(pixel,!startup[2],px,py,hs,vs,de,tick);
     game_scene scene(pixel,reset,tick,{keyboard[9:6],(keyboard[5:0]|sync[5:0])},
-                     sync[7],sync[6],px,py,seconds,rgb);
-    sevenseg timer(pixel,seconds,D0_AN,D0_SEG);
+                     sync[7],sync[6],px,py,seconds,level2_time,rgb);
+    sevenseg timer(pixel,seconds,level2_time,D0_AN,D0_SEG);
     reg [26:0] stream;
     always @(posedge pixel) stream <= {hs,vs,de,rgb};
     // IP uses rst | !pix_clk_locked. Use a single reset synchronizer output.
@@ -56,15 +57,43 @@ module clock_gen(input clk,output pixel,fast,locked);
     BUFG b2(.I(fast_raw),.O(fast));
 endmodule
 
-module sevenseg(input clk,input [6:0] seconds,output [3:0] an,output reg [7:0] seg);
-    reg [14:0] scan=0;
+module sevenseg(input clk,input [7:0] seconds,input mmss_mode,output reg [3:0] an,output reg [7:0] seg);
+    reg [15:0] scan=0;
     always @(posedge clk) scan <= scan+1;
-    assign an = scan[14] ? 4'b1101 : 4'b1110;
-    wire [3:0] digit = scan[14] ? seconds/10 : seconds%10;
-    always @* case(digit)
-        0: seg=8'hc0; 1: seg=8'hf9; 2: seg=8'ha4; 3: seg=8'hb0;
-        4: seg=8'h99; 5: seg=8'h92; 6: seg=8'h82; 7: seg=8'hf8;
-        8: seg=8'h80; 9: seg=8'h90; default: seg=8'hff;
-    endcase
+    wire [1:0] sel=scan[15:14];
+    wire [6:0] legacy=seconds[6:0];
+    wire [7:0] minute=seconds>=8'd180 ? 8'd3 : seconds>=8'd120 ? 8'd2 :
+                      seconds>=8'd60 ? 8'd1 : 8'd0;
+    wire [7:0] sec=seconds-minute*8'd60;
+    wire [7:0] mtens=8'd0; // 0..3 minutes: tens is always 0
+    wire [7:0] mones=minute;
+    wire [7:0] stens=sec/10;
+    wire [7:0] sones=sec%10;
+    reg [3:0] digit;
+    reg dp;
+    always @* begin
+        an=4'b1111; digit=0; dp=0;
+        if(mmss_mode) begin
+            case(sel)
+                2'd0: begin an=4'b1110; digit=sones[3:0]; end
+                2'd1: begin an=4'b1101; digit=stens[3:0]; end
+                2'd2: begin an=4'b1011; digit=mones[3:0]; dp=1; end
+                2'd3: begin an=4'b0111; digit=mtens[3:0]; end
+            endcase
+        end else begin
+            case(sel[0])
+                1'b0: begin an=4'b1110; digit=legacy%10; end
+                1'b1: begin an=4'b1101; digit=legacy/10; end
+            endcase
+        end
+    end
+    always @* begin
+        case(digit)
+            0: seg=8'hc0; 1: seg=8'hf9; 2: seg=8'ha4; 3: seg=8'hb0;
+            4: seg=8'h99; 5: seg=8'h92; 6: seg=8'h82; 7: seg=8'hf8;
+            8: seg=8'h80; 9: seg=8'h90; default: seg=8'hff;
+        endcase
+        if(dp) seg[7]=1'b0;
+    end
 endmodule
 

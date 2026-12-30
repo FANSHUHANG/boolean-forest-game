@@ -5,7 +5,7 @@ localparam [1:0] DRY=0, FIRE=1, WATER=2, VENOM=3;
 localparam FLOOR=464, LOW=392, MID=280, HIGH=168, ROOF=94;
 localparam YL=16, YR=96, PL=544, PR=624, LH=8;
 localparam LEVER=152, PAD1=172, PAD2=488, PAD2_Y=HIGH, PADW=32;
-localparam STONE_X=362, STONE_Y=128, SIDE=24, STOP_L=220, STOP_R=496;
+localparam STONE_X=362, STONE_Y=128, SIDE=24, STOP_L=48, STOP_R=496;
 localparam RED_X=44, RED_Y=FLOOR-16, BLUE_X=44, BLUE_Y=428-16;
 localparam RED_DOOR=516, BLUE_DOOR=568, DOOR_W=40;
 function rect;
@@ -22,7 +22,7 @@ function rock;
              rect(xx,yy,w,h,YR,MID,624,MID+12) ||
              rect(xx,yy,w,h,16,HIGH,PL,HIGH+12) ||
              rect(xx,yy,w,h,316,152,432,HIGH) ||
-             rect(xx,yy,w,h,152,ROOF,624,ROOF+12) ||
+             rect(xx,yy,w,h,136,ROOF,624,ROOF+12) ||
              rect(xx,yy,w,h,168,78,228,ROOF) ||
              rect(xx,yy,w,h,16,114,68,126);
     end

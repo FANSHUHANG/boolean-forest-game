@@ -2,7 +2,7 @@
 module temple_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] by,
     input [1:0] face,ma,mb,input [5:0] anim,input [9:0] box_x,
     input [8:0] box_y,gold_y,violet_y,input pad1,pad2,lever_up,red_ok,blue_ok,
-    input [6:0] gems,seconds,input [2:0] state,output reg [23:0] rgb);
+    input [6:0] gems,input [7:0] seconds,input [2:0] state,output reg [23:0] rgb);
     `include "level2_map.vh"
     wire [9:0] rx=x-ax,ry=y-ay,wx=x-bx,wy=y-by;
     wire [23:0] red,blue;
@@ -38,10 +38,13 @@ module temple_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire [6:0] arch=x[6:0]<64 ? 63-x[6:0] : x[6:0]-64;
     wire [6:0] arch_y=y[6:0];
     wire [4:0] block_u=x[4:0]^{y[3],4'b0};
-    wire [6:0] minute=seconds>=60 ? seconds-60 : seconds;
-    wire [3:0] tens=minute>=50 ? 5 : minute>=40 ? 4 : minute>=30 ? 3 :
-                    minute>=20 ? 2 : minute>=10 ? 1 : 0;
-    wire [3:0] digit=x<302 ? 0 : x<320 ? seconds>=60 : x<341 ? tens : minute-tens*10;
+    wire [7:0] minute=seconds>=8'd180 ? 8'd3 : seconds>=8'd120 ? 8'd2 :
+                      seconds>=8'd60 ? 8'd1 : 8'd0;
+    wire [7:0] sec=seconds-minute*8'd60;
+    wire [3:0] tens=sec>=50 ? 5 : sec>=40 ? 4 : sec>=30 ? 3 :
+                    sec>=20 ? 2 : sec>=10 ? 1 : 0;
+    wire [7:0] ones=sec-tens*8'd10;
+    wire [3:0] digit=x<302 ? 4'd0 : x<320 ? minute[3:0] : x<341 ? tens : ones[3:0];
     wire [9:0] tx=x<302 ? x-284 : x<320 ? x-302 : x<341 ? x-326 : x-343;
     function [14:0] num;
         input [3:0] n;
