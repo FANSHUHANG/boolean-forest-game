@@ -1,12 +1,16 @@
 // Keep the existing menu, game and render instances intact. Only consume
 // Enter when the menu already highlights 2. A held key cannot pause on entry.
+`ifdef LEVEL2_DEBUG
+`include "level2_debug.vh"
+`endif
 module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_back,bars,
-    input [9:0] px,py,output [6:0] seconds,output [23:0] rgb);
+    input [9:0] px,py,output [7:0] seconds,output level2_active,output [23:0] rgb);
     wire [9:0] ax,bx,box_x;
     wire [8:0] ay,by,box_y;
     wire door;
     wire [2:0] state,local_state;
-    wire [6:0] old_time,new_time;
+    wire [6:0] old_time;
+    wire [7:0] new_time;
     wire [23:0] old_rgb,new_rgb;
     wire [1:0] selected,motion_a,motion_b,level_id;
     wire anim_frame,face_a,face_b;
@@ -33,16 +37,19 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     render legacy(px,py,ax,bx,box_x,ay,by,box_y,door,state,old_time,bars,
         selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,old_rgb);
     temple l2(pixel,reset || !active || again || back,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
-    assign seconds=active ? new_time : old_time;
+    assign seconds=active ? new_time : {1'b0,old_time};
+    assign level2_active=active;
     assign rgb=active ? new_rgb : old_rgb;
 endmodule
 
 // Level two owns its local clock enables, frame state and rendering.
 // Outside this scene no legacy gameplay or display port is repurposed.
 module temple(input clk, reset, tick, input [5:0] keys, input enter,
-    input [9:0] px, py, output reg [2:0] state, output reg [6:0] seconds,
+    input [9:0] px, py, output reg [2:0] state, output [7:0] seconds,
     output [23:0] rgb);
     `include "level2_map.vh"
+    reg [7:0] time_left;
+    assign seconds = time_left;
     reg [5:0] phase;
     reg [9:0] x[0:1];
     reg [8:0] y[0:1];
@@ -129,9 +136,25 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     // only a modestly softer descent for the 640x480 route.
     // Shorter level-two jump arc. -1568 gives about two thirds of the
     // previous peak height while retaining the same collision path.
+`ifdef LEVEL2_DEBUG
+    wire dbg_enable;
+    wire signed [15:0] dbg_launch;
+    wire [15:0] dbg_g_up, dbg_g_down, dbg_terminal;
+    wire [1:0] dbg_dx;
+    wire [1:0] step_dx = dbg_enable ? (dbg_dx == 2'd0 ? 2'd2 : dbg_dx) : 2'd2;
+    wire signed [15:0] tune_launch = dbg_enable ? dbg_launch : -16'sd1568;
+    wire [15:0] tune_g_up = dbg_enable ? dbg_g_up : 16'd112;
+    wire [15:0] tune_g_down = dbg_enable ? dbg_g_down : 16'd32;
+    wire [15:0] tune_terminal = dbg_enable ? dbg_terminal : 16'd2048;
+    wire signed [15:0] speed = launch ? tune_launch :
+                          prior>=1946 ? $signed(tune_terminal) :
+                          prior + (prior[15] ? $signed(tune_g_up) : $signed(tune_g_down));
+`else
     wire signed [15:0] speed=launch ? -16'sd1568 :
                           prior>=1946 ? 16'sd2048 :
-                          prior + (prior[15] ? 16'sd102 : 16'sd60);
+                          prior + (prior[15] ? 16'sd112 : 16'sd32);
+    wire [1:0] step_dx = 2'd2;
+`endif
     wire signed [15:0] travel=speed+$signed({8'b0,frac[id]});
     wire [9:0] push_x=action[1] ? box_x+1'b1 : box_x-1'b1;
     // End stops leave a walkable approach on both sides. A falling
@@ -161,7 +184,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     wire [1:0] la=liquid(ax,ay+16,16), lb=liquid(bx,by+16,16);
     wire dead_a=fatal_pool(la,FIRE), dead_b=fatal_pool(lb,WATER);
     wire [25:0] next_time={1'b0,elapsed}+26'd420000;
-    wire timeout=next_time>=25000000 && seconds==1;
+    wire timeout=next_time>=25000000 && time_left==8'd1;
     integer i;
     always @(posedge clk) begin
         prev<=jump;
@@ -174,7 +197,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
             gold_y<=LOW; violet_y<=MID; running<=0; lever_up<=0; lever_fired<=0; dwell<=0;
             box_x<=STONE_X; box_y<=STONE_Y;
             state<=READY; pending<=0; prev<=0; pause_request<=0;
-            gems<=0; freeze<=0; anim<=0; elapsed<=0; seconds<=90;
+            gems<=0; freeze<=0; anim<=0; elapsed<=0; time_left<=8'd180;
         end else begin
             if(state==PLAY || state==READY) pending<=tapped;
             if(enter && state==PLAY) pause_request<=1;
@@ -186,7 +209,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
                 if(state==PLAY || state==DEAD) begin
                     if(next_time>=25000000) begin
                         elapsed<=next_time-25000000;
-                        seconds<=seconds-1'b1;
+                        time_left<=time_left-8'd1;
                     end else elapsed<=next_time[24:0];
                 end
                 if((state==PLAY || state==DEAD) && timeout) begin
@@ -216,7 +239,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
                 end else if(phase<=28) begin
                     if(setup_actor) begin
                         if(action[1]^action[0]) face[id]<=action[1];
-                        dx<=(action[1]^action[0]) ? 2 : 0;
+                        dx<=(action[1]^action[0]) ? step_dx : 0;
                         buffer_count[id]<=launch ? 0 : action[2] ? 6 :
                                         buffer_count[id]!=0 ? buffer_count[id]-1'b1 : 0;
                         grace[id]<=launch ? 0 : supported ? 4 :
@@ -274,5 +297,19 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     wire [1:0] ma=grounded[0] ? {1'b0,act[0][0]^act[0][1]} : vy[0][15] ? 2 : 3;
     wire [1:0] mb=grounded[1] ? {1'b0,act[1][0]^act[1][1]} : vy[1][15] ? 2 : 3;
     temple_view view(px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,gold_y,violet_y,
-                     pad1,pad2,lever_up,red_ok,blue_ok,gems,seconds,state,rgb);
+                     pad1,pad2,lever_up,red_ok,blue_ok,gems,time_left,state,rgb);
+`ifdef LEVEL2_DEBUG
+    level2_debug u_dbg (
+        .clk(clk), .reset(reset), .tick(tick),
+        .state(state), .phase(phase), .grounded(grounded),
+        .ax(ax), .bx(bx), .ay(ay), .by(by),
+        .vy0(vy[0]), .vy1(vy[1]), .frac0(frac[0]), .frac1(frac[1]),
+        .box_x(box_x), .box_y(box_y),
+        .launch(launch), .supported(supported), .horizontal(horizontal),
+        .setup_actor(setup_actor), .id(id), .dx(dx), .dy(dy),
+        .dbg_enable(dbg_enable), .dbg_launch(dbg_launch),
+        .dbg_g_up(dbg_g_up), .dbg_g_down(dbg_g_down),
+        .dbg_terminal(dbg_terminal), .dbg_dx(dbg_dx)
+    );
+`endif
 endmodule
