@@ -20,12 +20,13 @@ module temple_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire left=x<100;
     wire [8:0] plat=left ? gold_y : violet_y;
     wire [9:0] offset_x=left ? x-YL : x-PL;
-    wire [9:0] pad_x=y<200 ? x-PAD2 : x-PAD1;
-    wire pad2_pixel=x>=PAD2 && x<PAD2+PADW && y>=PAD2_Y-8 && y<PAD2_Y+8;
-    wire [9:0] pad_h=pad2_pixel ? PAD2_Y-y : (y<200 ? HIGH-y : MID-y);
+    wire [9:0] cap_c=offset_x<=7 ? offset_x : offset_x-72;
+    wire pad1_pixel=x>=PAD1+5 && x<PAD1+26 && y>=MID-7 && y<MID;
+    wire pad2_pixel=x>=PAD2+5 && x<PAD2+26 && y>=PAD2_Y-7 && y<PAD2_Y;
     wire pressed=pad2_pixel ? pad2 : pad1;
-    wire [9:0] handle=lever_up ? LEVER+6 : LEVER+26;
-    wire [9:0] depth=LOW-y;
+    wire [9:0] pad_lx=pad2_pixel ? x-PAD2-5 : x-PAD1-5;
+    wire [9:0] pad_ly=y-(pad2_pixel ? PAD2_Y-7 : MID-7);
+    wire [9:0] lever_x=lever_up ? x-156 : 179-x;
     wire [1:0] pool=liquid(x,y<420 ? LOW : FLOOR,1);
     wire [9:0] pool_y=y<420 ? LOW : FLOOR;
     wire [23:0] surface=pool==FIRE ? 24'hffdf47 : pool==WATER ? 24'h9cffff : 24'hbeff52;
@@ -81,6 +82,90 @@ module temple_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
         default:font=0;
         endcase
     endfunction
+    function [23:0] lever_sprite;
+        input [4:0] yy,xx;
+        begin
+            lever_sprite=24'h000000;
+            case(yy)
+                5'd0: if(xx>=1 && xx<=8) lever_sprite=24'h160e09;
+                5'd1: begin
+                    if(xx>=1 && xx<=8) lever_sprite=24'h160e09;
+                    if(xx>=2 && xx<=6) lever_sprite=24'hffdc3c;
+                end
+                5'd2,5'd3,5'd4: begin
+                    if(xx==8) lever_sprite=24'h160e09;
+                    if(xx==1 || xx==7) lever_sprite=24'hc98a20;
+                    if(xx==2) lever_sprite=24'hffdc3c;
+                    if(xx>=3 && xx<=6) lever_sprite=24'hfff7d6;
+                end
+                5'd5: begin
+                    if(xx==8) lever_sprite=24'h160e09;
+                    if(xx==1 || (xx>=5 && xx<=7)) lever_sprite=24'hc98a20;
+                    if(xx>=2 && xx<=3) lever_sprite=24'hffdc3c;
+                    if(xx==4) lever_sprite=24'hfff7d6;
+                end
+                5'd6: begin
+                    if(xx==8) lever_sprite=24'h160e09;
+                    if(xx==1 || (xx>=5 && xx<=7)) lever_sprite=24'hc98a20;
+                    if(xx>=2 && xx<=4) lever_sprite=24'hffdc3c;
+                end
+                5'd7: begin
+                    if((xx>=1 && xx<=2) || (xx>=7 && xx<=8)) lever_sprite=24'h160e09;
+                    if(xx>=3 && xx<=6) lever_sprite=24'hc98a20;
+                end
+                5'd8: begin
+                    if(xx==7) lever_sprite=24'h160e09;
+                    if(xx>=5 && xx<=6) lever_sprite=24'he7b447;
+                end
+                5'd9: begin
+                    if(xx==5 || xx==8) lever_sprite=24'h160e09;
+                    if(xx>=6 && xx<=7) lever_sprite=24'he7b447;
+                end
+                5'd10,5'd11: begin
+                    if(xx==6 || xx==9) lever_sprite=24'h160e09;
+                    if(xx>=7 && xx<=8) lever_sprite=24'he7b447;
+                end
+                5'd12: if(xx>=7 && xx<=9) lever_sprite=24'he7b447;
+                5'd13,5'd14: begin
+                    if(xx==7 || xx==10) lever_sprite=24'h160e09;
+                    if(xx>=8 && xx<=9) lever_sprite=24'he7b447;
+                end
+                5'd15,5'd16: begin
+                    if(xx==8 || xx==11) lever_sprite=24'h160e09;
+                    if(xx>=9 && xx<=10) lever_sprite=24'he7b447;
+                end
+                5'd17: begin
+                    if(xx==9 || xx==12) lever_sprite=24'h160e09;
+                    if(xx>=10 && xx<=11) lever_sprite=24'he7b447;
+                end
+                5'd18: begin
+                    if(xx>=7 && xx<=16) lever_sprite=24'h160e09;
+                    if(xx>=10 && xx<=12) lever_sprite=24'he7b447;
+                end
+                5'd19: begin
+                    if(xx>=7 && xx<=16) lever_sprite=24'h160e09;
+                    if((xx>=8 && xx<=9) || (xx>=13 && xx<=15)) lever_sprite=24'hffe6a0;
+                    if(xx>=10 && xx<=12) lever_sprite=24'he7b447;
+                end
+                5'd20,5'd21: begin
+                    if(xx>=7 && xx<=16) lever_sprite=24'h160e09;
+                    if((xx>=8 && xx<=9) || (xx>=14 && xx<=15)) lever_sprite=24'h9a7835;
+                    if(xx>=10 && xx<=13) lever_sprite=24'hffdc68;
+                end
+                5'd22: begin
+                    lever_sprite=24'h160e09;
+                    if(xx>=8 && xx<=15) lever_sprite=24'h9a7835;
+                end
+                5'd23,5'd24,5'd25: begin
+                    lever_sprite=24'h160e09;
+                    if(xx>=3 && xx<=20) lever_sprite=24'h8f8a75;
+                    if(xx>=1 && xx<=2) lever_sprite=24'hc3bda5;
+                    if(xx>=21 && xx<=22) lever_sprite=24'h575448;
+                end
+                default: lever_sprite=24'h160e09;
+            endcase
+        end
+    endfunction
     wire hints=y>400;
     wire [39:0] msg=hints ? (y<432 ? "< ^ >" : "A W D") :
         state==DEAD ? "     " : state==HOLD ? "PAUSE" : state==WIN ? " WIN " : state==LOST ? "LOST " : "READY";
@@ -89,7 +174,7 @@ module temple_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire [34:0] ch=font(msg[39-fx[6:4]*8 -: 8]);
     integer i;
     reg [9:0] gx,gy;
-    reg [23:0] gem;
+    reg [23:0] gem,lever_pixel;
     always @* begin
         // Recessed masonry and distant arches, kept darker than walkways.
         rgb=y<96 ? 24'h36381d : y<288 ? 24'h2c3019 : 24'h272a17;
@@ -140,20 +225,115 @@ module temple_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
             if(y>=80 && y<=81 && dist_x<=6) rgb=accent;
         end
         if(offset_x<80 && y>=plat && y<plat+LH) begin
-            rgb=24'hfff1c6;
-            if(y>=plat+2 && y<plat+6 && offset_x>=5 && offset_x<75)
-                rgb=left ? 24'hffbc20 : 24'hcf55f5;
-            if(y==plat+7 || offset_x==0 || offset_x==79) rgb=24'h372836;
+            if(left) begin
+                rgb=24'h3a2818;
+                if(y==plat && offset_x>=2 && offset_x<=77) rgb=24'hfff7d6;
+                if(y==plat+1 && offset_x>=1 && offset_x<=78) rgb=24'hffdc68;
+                if((y==plat+2 || y==plat+3) && offset_x>=1 && offset_x<=78) rgb=24'he7b447;
+                if(y==plat+4 && offset_x>=1 && offset_x<=78) rgb=24'hc88a2a;
+                if(y==plat+5 && offset_x>=1 && offset_x<=78) rgb=24'h9a6628;
+                if(y==plat+6 && offset_x>=2 && offset_x<=77) rgb=24'hffb233;
+                if(offset_x<=7 || offset_x>=72) begin
+                    rgb=24'h3a2818;
+                    if(y==plat+1 && cap_c>=1 && cap_c<=6) rgb=24'hffe6a0;
+                    if(y==plat+2 || y==plat+3) begin
+                        if(cap_c>=1 && cap_c<=2) rgb=24'hd19a3d;
+                        else if(cap_c>=3 && cap_c<=6) rgb=24'h9a7835;
+                    end
+                    if((y==plat+4 || y==plat+5) && cap_c>=1 && cap_c<=6) rgb=24'h9a7835;
+                    if(y==plat+6 && cap_c>=3 && cap_c<=6) rgb=24'h5a3d24;
+                    if((y==plat+3 || y==plat+4) && cap_c>=4 && cap_c<=5) rgb=24'hfff1c6;
+                end
+                if(offset_x>=13 && offset_x<=66 && y>=plat+1 && y<=plat+5) begin
+                    rgb=24'hc88a2a;
+                    if(y==plat+1) rgb=24'hffe6a0;
+                    if(y==plat+5) rgb=24'h8c5a1f;
+                end
+                if((y==plat+3 || y==plat+4) &&
+                   ((offset_x>=17 && offset_x<=18) || (offset_x>=29 && offset_x<=30) ||
+                    (offset_x>=41 && offset_x<=42) || (offset_x>=53 && offset_x<=54) ||
+                    (offset_x>=63 && offset_x<=64))) begin
+                    rgb=24'h3a2818;
+                    if(y==plat+3 && (offset_x==17 || offset_x==29 || offset_x==41 ||
+                                     offset_x==53 || offset_x==63)) rgb=24'hfff1c6;
+                end
+            end else begin
+                rgb=24'h191322;
+                if(y==plat && offset_x>=2 && offset_x<=77) rgb=24'hf8e5ff;
+                if(y==plat+1 && offset_x>=1 && offset_x<=78) rgb=24'he0b8ff;
+                if((y==plat+2 || y==plat+3) && offset_x>=1 && offset_x<=78) rgb=24'h7b5da4;
+                if(y==plat+4 && offset_x>=1 && offset_x<=78) rgb=24'h574178;
+                if(y==plat+5 && offset_x>=1 && offset_x<=78) rgb=24'h37294f;
+                if(y==plat+6 && offset_x>=2 && offset_x<=77) rgb=24'hc46be8;
+                if(offset_x<=7 || offset_x>=72) begin
+                    rgb=24'h191322;
+                    if(y==plat+1 && cap_c>=1 && cap_c<=6) rgb=24'hf4d9ff;
+                    if(y==plat+2 || y==plat+3) begin
+                        if(cap_c>=1 && cap_c<=2) rgb=24'hc59be8;
+                        else if(cap_c>=3 && cap_c<=6) rgb=24'h7a5a9b;
+                    end
+                    if((y==plat+4 || y==plat+5) && cap_c>=1 && cap_c<=6) rgb=24'h7a5a9b;
+                    if(y==plat+6 && cap_c>=3 && cap_c<=6) rgb=24'h4a3566;
+                    if((y==plat+3 || y==plat+4) && cap_c>=4 && cap_c<=5) rgb=24'hf8e5ff;
+                end
+                if(offset_x>=13 && offset_x<=66 && y>=plat+1 && y<=plat+5) begin
+                    rgb=24'h574178;
+                    if(y==plat+1) rgb=24'he0b8ff;
+                    if(y==plat+5) rgb=24'h38294f;
+                end
+                if((y==plat+3 || y==plat+4) &&
+                   ((offset_x>=17 && offset_x<=18) || (offset_x>=29 && offset_x<=30) ||
+                    (offset_x>=41 && offset_x<=42) || (offset_x>=53 && offset_x<=54) ||
+                    (offset_x>=63 && offset_x<=64))) begin
+                    rgb=24'h191322;
+                    if(y==plat+3 && (offset_x==17 || offset_x==29 || offset_x==41 ||
+                                     offset_x==53 || offset_x==63)) rgb=24'hf8e5ff;
+                end
+            end
         end
-        if(pad_x<PADW && pad_h>0 && pad_h<=(pressed ? 3 : 8)) begin
-            rgb=pad_h<4 ? 24'ha338ad : 24'hff9424;
-            if(pad_h==(pressed ? 3 : 8)) rgb=24'hffdc68;
+        if((pad1_pixel || pad2_pixel) && (!pressed || pad_ly>=2)) begin
+            rgb=24'h18081f;
+            if(!pressed) begin
+                if(pad_ly==0 && pad_lx>=2 && pad_lx<=18) rgb=24'hf2c4ff;
+                if(pad_ly==1) begin
+                    if(pad_lx>=1 && pad_lx<=19) rgb=24'hcc66e2;
+                    if(pad_lx>=6 && pad_lx<=14) rgb=24'h7d2792;
+                    if((pad_lx>=7 && pad_lx<=8) || (pad_lx>=12 && pad_lx<=13)) rgb=24'hfff0ff;
+                end
+                if(pad_ly==2) begin
+                    if(pad_lx>=1 && pad_lx<=19) rgb=24'ha338ad;
+                    if((pad_lx>=3 && pad_lx<=4) || (pad_lx>=16 && pad_lx<=17)) rgb=24'hf0a8ff;
+                    if((pad_lx>=8 && pad_lx<=9) || (pad_lx>=11 && pad_lx<=12)) rgb=24'hfff0ff;
+                end
+                if(pad_ly==3) begin
+                    if(pad_lx>=1 && pad_lx<=19) rgb=24'h8e2da4;
+                    if((pad_lx>=3 && pad_lx<=4) || (pad_lx>=16 && pad_lx<=17)) rgb=24'hf0a8ff;
+                    if(pad_lx>=9 && pad_lx<=11) rgb=24'hfff0ff;
+                end
+                if(pad_ly==4 && pad_lx>=1 && pad_lx<=19) rgb=24'h6e2584;
+                if(pad_ly==5 && pad_lx>=1 && pad_lx<=19) rgb=24'h4a1658;
+                if(pad_ly==6 && pad_lx>=2 && pad_lx<=18) rgb=24'h31103a;
+            end else begin
+                // 踩下状态：上沿下沉 2px，高度从 7px 压到 5px，保留两行箭头。
+                if(pad_ly==2 && pad_lx>=2 && pad_lx<=18) rgb=24'hcc66e2;
+                if(pad_ly==3) begin
+                    if(pad_lx>=1 && pad_lx<=19) rgb=24'ha338ad;
+                    if(pad_lx>=6 && pad_lx<=14) rgb=24'h641c75;
+                    if((pad_lx>=3 && pad_lx<=4) || (pad_lx>=16 && pad_lx<=17)) rgb=24'hf0a8ff;
+                    if((pad_lx>=7 && pad_lx<=9) || (pad_lx>=11 && pad_lx<=13)) rgb=24'hfff0ff;
+                end
+                if(pad_ly==4) begin
+                    if(pad_lx>=1 && pad_lx<=19) rgb=24'h6e2584;
+                    if(pad_lx>=6 && pad_lx<=14) rgb=24'h4d1760;
+                    if(pad_lx>=9 && pad_lx<=11) rgb=24'hfff0ff;
+                end
+                if(pad_ly==5 && pad_lx>=1 && pad_lx<=19) rgb=24'h4a1658;
+                if(pad_ly==6 && pad_lx>=2 && pad_lx<=18) rgb=24'h31103a;
+            end
         end
-        if(x>=LEVER && x<LEVER+32 && depth>0 && depth<25) begin
-            if(x+(lever_up ? depth>>1 : 0)>=LEVER+14+(lever_up ? 0 : depth>>1) &&
-               x+(lever_up ? depth>>1 : 0)<LEVER+18+(lever_up ? 0 : depth>>1) && depth<=20) rgb=24'he7b447;
-            if(depth>=16 && x+4>=handle && x<handle+4) rgb=24'hffdc3c;
-            if(depth<6) rgb=depth==5 ? 24'hffdc3c : 24'h795643;
+        if(x>=156 && x<=179 && y>=365 && y<=391) begin
+            lever_pixel=lever_sprite(y-10'd365,lever_x[4:0]);
+            if(lever_pixel!=24'h000000) rgb=lever_pixel;
         end
         if(u<SIDE && v<SIDE) begin
             rgb=u==0 || v==0 || u==23 || v==23 ? 24'h24242d :
