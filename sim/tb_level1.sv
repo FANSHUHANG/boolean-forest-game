@@ -251,6 +251,11 @@ module tb_level1;
         check(ax==398 && ay==105 && d.l1.grounded[0],"jump from slab onto ramp");
         runf(1,38);
         check(ax==322 && ay==76 && d.l1.green_pad,"walk up the ramp to the green plate");
+        // The ramp tail stops at col 406 so the right half of the slab is open above.
+        place_pair(403,152,250,208); runf(0,2);
+        check(ax==403 && ay==152 && d.l1.grounded[0],"red on slab right half");
+        runf(4,26); runf(0,34);
+        check(ax==403 && ay==152 && d.l1.ramp_y(ax+8)==0,"no ramp above slab right half");
         // Seesaw: a single body tilts it left and dumps onto the floor below the doors.
         place_pair(200,208,152,334); runf(0,60);
         check(d.l1.tilt_neg==1 && d.l1.tilt_mag==53,"light side cannot hold");

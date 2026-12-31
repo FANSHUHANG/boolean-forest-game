@@ -20,7 +20,7 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire [9:0] leaf_x=vine+(leaf_h[3] ? 1 : 0);
     wire [4:0] block_u=x[4:0]^{y[3],4'b0};
     // The centre ramp is sampled at the same body-centre column as physics.
-    wire [9:0] rtop=(x>=10'd374 && x<=10'd406) ? ramp_y(x+10'd8) :
+    wire [9:0] rtop=(x>=10'd374 && x<=10'd398) ? ramp_y(x+10'd8) :
                      (x>=10'd416) ? ramp_y(x) : 10'd0;
     wire [9:0] sboard=(x>=10'd160 && x<=10'd352) ? seesaw_y(x,tilt_mag,tilt_neg) : 10'd0;
     wire [9:0] ry_s=sboard!=10'd0 ? sboard : rtop;

@@ -1,6 +1,6 @@
 # Vivado 2018.2 发布验证记录
 
-> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `bc0d4364f3117e3e624cf292ff2d3ff32bf97ccfb7425b0ee2307e34041447d7`（第一关踏板改为可自下穿上的单向平台后重建），时序 WNS `0.841 ns`、WHS `0.119 ns`，DRC 与方法学均 0 违规。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
+> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `61e5af145af2755dd6f1b8637f0a2c9673c9886e47d565547b750cfd1c69bda6`（第一关踏板改为单向平台、中央斜板尾端再缩 8 px 后重建），时序 WNS `0.708 ns`、WHS `0.122 ns`，DRC 与方法学均 0 违规。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
 
 验证工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618，器件 `xc7s50csga324-1`，顶层 `boolean_top`。
 
@@ -48,17 +48,17 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 0.841 ns / 0.119 ns（2745 个端点） |
+| 已约束路径 WNS / WHS | 0.708 ns / 0.122 ns（2790 个端点） |
 | TNS / THS | 0 / 0 |
 | WPWS / TPWS | 3.000 ns / 0 |
-| 时序端点 | 2735 |
+| 时序端点 | 2790（WPWS 1226） |
 | 布线错误 | 0 |
 | DRC / 方法学违规 | 0 错误（36 条 DPIP-1、11 条方法学警告：7 条 DPIR-1 + 4 条 SYNTH-13） |
-| LUT / 寄存器 | 14377 / 1156 |
+| LUT / 寄存器 | 14427 / 1174 |
 | BRAM / DSP | 0 / 25 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `bc0d4364f3117e3e624cf292ff2d3ff32bf97ccfb7425b0ee2307e34041447d7` |
+| bit SHA-256 | `61e5af145af2755dd6f1b8637f0a2c9673c9886e47d565547b750cfd1c69bda6` |
 
 随附 [bit](../outputs/boolean_top_2018.bit)、[校验文件](../outputs/boolean_top_2018.bit.sha256)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 
