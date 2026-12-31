@@ -37,8 +37,8 @@
 ## 建议的修改流程
 
 1. 阅读模块表，记录现有 Git 改动并创建功能分支。
-2. 第二关地图改 `rtl/level2_map.vh`，第二关物理与机关改 `rtl/level2.v`，显示改 `rtl/level2_view.v`。第一关和第三关请从 `game.v`、`player_phys.v`、`map_rom.v`、`render.v` 查找。
-3. 修改相关测试台，用定向断言说明预期，再运行全部八组回归。`tb_level2` 的已知路线失败需要单独记录。
+2. 第二关地图改 `rtl/level2_map.vh`，第二关物理与机关改 `rtl/level2.v`，显示改 `rtl/level2_view.v`。第一关现在是 `forest`：地图改 `rtl/level1_map.vh`，物理与机关改 `rtl/level1.v`，显示改 `rtl/level1_view.v`（说明见 `docs/LEVEL1.md`）。第三关请从 `game.v`、`player_phys.v`、`map_rom.v`、`render.v` 查找。
+3. 修改相关测试台，用定向断言说明预期，再运行全部九组回归。`tb_level2` 的已知路线失败需要单独记录。
 4. 通过 Vivado 2018.2 构建，检查 DRC、时序、方法学和综合告警。保留现有边界说明，不能仅凭正 WNS 宣称全部接口签核。
 5. 实板试玩并记录结果。如果没有实体硬件，标明未验证。
 6. 更新说明与验证记录，由仓库所有者决定是否更新发布 bit 和推送。

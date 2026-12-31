@@ -49,7 +49,7 @@ open_project vivado2018/andigan_2018.xpr
 # 创建工程并打开 GUI
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 -Action Open -VivadoBat 'D:\Xilinx\Vivado\2018.2\bin\vivado.bat'
 
-# 关闭同一工程的 GUI 后，运行全部八组仿真（其中 tb_level2 保留已知失败）
+# 关闭同一工程的 GUI 后，运行全部九组仿真（其中 tb_level2 保留已知失败）
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 -Action Test -VivadoBat 'D:\Xilinx\Vivado\2018.2\bin\vivado.bat'
 
 # 综合、实现、生成 bit，并检查已约束路径和 DRC
@@ -68,7 +68,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 
 
 | 关卡 | 合作目标 |
 | --- | --- |
-| 第一关 | 推箱压住按钮开墙，两人到达出口 |
+| 第一关 | 森林神庙：双人推石箱压按板开闸、斜坡跷跷板、水梯拉杆、红蓝双门 |
 | [第二关](LEVEL2.md) | 通过液池、黄紫升降台与踏板机关，进入各自颜色的门 |
 | 第三关 | 站在“+”按钮上将角色放大到 48×48 像素，托举队友登上上层平台并操作升降台。离开按钮后放大暂停。上层平台比原位置高 16 像素 |
 
@@ -82,7 +82,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Invoke-Vivado2018.ps1 
 
 ## 验证与边界
 
-本次构建的准确工具版本、八组回归结果、bit 哈希及报告见[验证记录](docs/VALIDATION_2018.md)。七组测试通过，`tb_level2` 的自动路线仍在毒液跳跃处失败。第三关的放大按钮、48×48 上限、升高的平台和完整合作路线均通过仿真。工程已在 Windows Vivado 2018.2 中完成综合、实现和 bit 生成。实板 HDMI、键盘多键冲突和关卡操作仍需下载者在自己的硬件上确认。
+本次构建的准确工具版本、九组回归结果、bit 哈希及报告见[验证记录](docs/VALIDATION_2018.md)。八组测试通过，`tb_level2` 的自动路线仍在毒液跳跃处失败。第一关重做为 `forest` 森林神庙场景，第三关的放大按钮、48×48 上限、升高的平台和完整合作路线均通过仿真。工程已在 Windows Vivado 2018.2 中完成综合、实现和 bit 生成。实板 HDMI、键盘多键冲突和关卡操作仍需下载者在自己的硬件上确认。
 
 已有 13 个输出端口未指定输出延迟，9 个异步输入使用 false path。已约束路径的时序结果不能作为完整板外接口时序签核。请保留报告中的告警并按需求评估。
 

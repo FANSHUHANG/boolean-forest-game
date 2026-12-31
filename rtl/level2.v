@@ -1,5 +1,7 @@
-// Keep the existing menu, game and render instances intact. Only consume
-// Enter when the menu already highlights 2. A held key cannot pause on entry.
+// Level one and the temple own their local clock enables, frame state and
+// rendering. The legacy menu and level three stay intact: only the menu
+// highlight selects which scene is handed the console. BTN1 (level_back)
+// returns to the same menu from any level.
 `ifdef LEVEL2_DEBUG
 `include "level2_debug.vh"
 `endif
@@ -8,38 +10,46 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     wire [9:0] ax,bx,box_x;
     wire [8:0] ay,by,box_y;
     wire door;
-    wire [2:0] state,local_state;
-    wire [6:0] old_time;
+    wire [2:0] state,local_state,l1_state;
+    wire [6:0] old_time,l1_time;
     wire [7:0] new_time;
-    wire [23:0] old_rgb,new_rgb;
+    wire [23:0] old_rgb,new_rgb,l1_rgb;
     wire [1:0] selected,motion_a,motion_b,level_id;
     wire anim_frame,face_a,face_b;
     wire [5:0] size_a,size_b;
     wire lift_moving,lift_up;
     wire [8:0] lift_y;
-    reg active,prev_enter,prev_restart;
+    reg active,one,prev_enter,prev_restart;
     wire enter=keys[9] && !prev_enter;
-    wire go=!active && state==0 && selected==1 && enter;
+    wire go1=!active && state==0 && selected==0 && enter;
+    wire go2=!active && state==0 && selected==1 && enter;
+    wire go=go1 || go2;
     wire again=restart && !prev_restart;
     // Keep the navigation button level-sensitive. A held synchronized button
     // must keep the scene in the menu, and a short press cannot be lost when
     // it changes close to a pixel-clock edge.
     wire back=level_back;
+    wire [2:0] scene_state=one ? l1_state : local_state;
+    wire leave=active && again && (scene_state==4 || scene_state==5);
     always @(posedge pixel) begin
         prev_enter<=keys[9]; prev_restart<=restart;
-        if(reset || back) active<=0;
-        else if(go) active<=1;
-        if(reset) begin prev_enter<=0; prev_restart<=0; end
+        if(reset || back || leave) active<=0;
+        else if(go1) begin active<=1; one<=1; end
+        else if(go2) begin active<=1; one<=0; end
+        if(reset) begin prev_enter<=0; prev_restart<=0; one<=0; end
     end
-    game core(pixel,reset || back,tick,(active || go) ? 10'd0 : keys,restart,
+    game core(pixel,reset || back || leave,tick,(active || go) ? 10'd0 : keys,restart,
         ax,bx,box_x,ay,by,box_y,door,state,old_time,selected,anim_frame,motion_a,motion_b,face_a,face_b,
         level_id,size_a,size_b,lift_y,lift_moving,lift_up);
     render legacy(px,py,ax,bx,box_x,ay,by,box_y,door,state,old_time,bars,
         selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,old_rgb);
-    temple l2(pixel,reset || !active || again || back,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
-    assign seconds=active ? new_time : {1'b0,old_time};
-    assign level2_active=active;
-    assign rgb=active ? new_rgb : old_rgb;
+    forest l1(pixel,reset || !active || !one || again || back,tick,keys[5:0],enter,px,py,l1_state,l1_time,l1_rgb);
+    temple l2(pixel,reset || !active || one || again || back,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
+    // Level one keeps the legacy two-digit 90 second countdown; only the
+    // temple switches the seven-segment display to its 180 second mm:ss mode.
+    assign seconds=active ? (one ? {1'b0,l1_time} : new_time) : {1'b0,old_time};
+    assign level2_active=active && !one;
+    assign rgb=active ? (one ? l1_rgb : new_rgb) : old_rgb;
 endmodule
 
 // Level two owns its local clock enables, frame state and rendering.

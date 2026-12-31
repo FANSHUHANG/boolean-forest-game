@@ -2,10 +2,11 @@
 module tb_navigation;
     reg pixel=0, reset=1, tick=0, restart=0, level_back=0, bars=0;
     reg [9:0] keys=0, px=0, py=0;
-    wire [6:0] seconds;
+    wire [7:0] seconds;
+    wire level2_mode;
     wire [23:0] rgb;
     always #5 pixel=!pixel;
-    game_scene dut(pixel,reset,tick,keys,restart,level_back,bars,px,py,seconds,rgb);
+    game_scene dut(pixel,reset,tick,keys,restart,level_back,bars,px,py,seconds,level2_mode,rgb);
 
     task press_level_back;
         begin
