@@ -4,15 +4,17 @@
 
 **已知回归问题**　第二关自动按键路线在毒液跳跃处失败，当前不能声称三关完整回归全部通过。此次发布保留最新游戏 RTL，失败复现与后续修复方向见[验证记录](docs/VALIDATION_2018.md)。
 
+**当前分支更新（`feature/level2-temple-fix`）**　第 2 关右侧低台阶已修正到红笔标记位置，倒计时改为 180 秒，板载四位数码管按“分.秒”显示（开局 `03.00`，修复了 `13:00` 的显示问题）。完整更新内容、烧录步骤和实板检查方法见 [第 2 关更新说明](docs/LEVEL2_UPDATE.md)。
+
 ![游戏菜单](outputs/game/menu.png)
 
 ## 下载最新版
 
-- 点击仓库绿色 **Code → Download ZIP**，解压整个压缩包。也可直接[下载 main 分支 ZIP](https://github.com/HaroldFinch111/boolean-forest-game/archive/refs/heads/main.zip)。
+- 点击仓库绿色 **Code → Download ZIP**，解压整个压缩包。也可直接[下载本分支 ZIP](https://github.com/FANSHUHANG/boolean-forest-game/archive/refs/heads/feature/level2-temple-fix.zip)。
 - 使用 Git 的下载者可运行下方命令，之后用 `git pull --ff-only` 更新。更新前先提交或备份自己的修改。
 
 ```powershell
-git clone https://github.com/HaroldFinch111/boolean-forest-game.git
+git clone -b feature/level2-temple-fix https://github.com/FANSHUHANG/boolean-forest-game.git
 Set-Location boolean-forest-game
 ```
 
