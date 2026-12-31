@@ -129,7 +129,8 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire [9:0] nx=horizontal ? (action[1] ? xx+1'b1 : xx-1'b1) : xx;
     wire [8:0] ny=horizontal ? yy : (!setup_actor && dy<0 ? yy-1'b1 : yy+1'b1);
     wire [9:0] nfoot={1'b0,ny}+10'd16;
-    wire wall=rock(nx,ny,16,16) ||
+    wire slab_rect=rect(nx,ny,16,16,SLAB_L,SLAB_T,SLAB_R,SLAB_B);
+    wire wall=(rock(nx,ny,16,16) && !slab_rect) ||
               rect(nx,ny,16,16,ELEV_X,elev_y,ELEV_X+ELEV_W,elev_y+ELEV_H) ||
               (gate_yellow_closed && rect(nx,ny,16,16,YEL_L,YEL_T,YEL_R,YEL_B)) ||
               (gate_green_closed && rect(nx,ny,16,16,GRN_L,GRN_T,GRN_R,GRN_B));
@@ -150,7 +151,12 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire ramp_support=rtop!=0 && nfoot>=rtop && nfoot<=rtop+4;
     wire ramp_step=rtop!=0 && nfoot>rtop && (nfoot-rtop)<=6'd5;
     wire ramp_land=rtop!=0 && nfoot>rtop && yy+16<=rtop;
-    wire supported=wall || crate || crate_top || ramp_support ||
+    // The ledge slab is a one-way platform: bodies jump up through it from
+    // the middle floor and land on its top, like the thin ramps.
+    wire slab_x=(nx+16>SLAB_L) && (nx<SLAB_R);
+    wire slab_support=slab_x && nfoot>SLAB_T && nfoot<=SLAB_T+8;
+    wire slab_land=slab_x && nfoot>SLAB_T && yy+16<=SLAB_T;
+    wire supported=wall || crate || crate_top || ramp_support || slab_support ||
                    (body && oy==yy+16 && grounded[!id] && vy[!id]==0);
     // A grounded body walking down a slope snaps to the plank below it.
     wire ramp_snap=!supported && grounded[id] && vy[id]>=0 && rtop!=0 &&
@@ -346,9 +352,12 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                             if(ramp_step) y[id]<=rtop-10'd16;
                         end
                     end else if(!horizontal && dy!=0) begin
-                        if(wall || body || crate || ramp_land) begin
+                        if(wall || body || crate || ramp_land || slab_land) begin
                             if(ramp_land) begin
                                 y[id]<=rtop-10'd16;
+                                grounded[id]<=1;
+                            end else if(slab_land) begin
+                                y[id]<=SLAB_T-10'd16;
                                 grounded[id]<=1;
                             end else grounded[id]<=dy>0 && (!body || (grounded[!id] && vy[!id]==0));
                             dy<=0; vy[id]<=0; frac[id]<=0;

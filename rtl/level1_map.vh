@@ -14,6 +14,7 @@ localparam GRN_L=296, GRN_R=304, GRN_T=160, GRN_B=224;
 localparam FLOW=452, FLOW_R=515, FLOW_Y=338, FLOW_B=356;
 localparam LAVA_L=538, LAVA_R=583, PIT_L=516, PIT_R=583;
 localparam HOLE_L=412, HOLE_R=460;
+localparam SLAB_L=390, SLAB_T=168, SLAB_R=412, SLAB_B=176;
 function rect;
     input [10:0] x0,y0,w,h,l,t,r,b;
     begin rect=x0<r && x0+w>l && y0<b && y0+h>t; end
@@ -25,7 +26,7 @@ function rock;
         rock=xx<16 || xx+w>624 || yy<16 || yy+h>FLOOR ||
              rect(xx,yy,w,h,16,112,148,128) ||      // start ledge
              rect(xx,yy,w,h,120,16,132,52) ||       // start wall above the gate
-             rect(xx,yy,w,h,390,168,412,176) ||     // step up to the centre ramp
+             rect(xx,yy,w,h,SLAB_L,SLAB_T,SLAB_R,SLAB_B) || // step to the centre ramp
              rect(xx,yy,w,h,16,224,HOLE_L,240) ||   // middle floor, left of the hatch
              rect(xx,yy,w,h,HOLE_R,224,488,240) ||  // slab above the basin
              rect(xx,yy,w,h,522,224,596,240) ||     // middle floor, right of the shaft

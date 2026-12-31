@@ -118,5 +118,5 @@
       "log": "tb_navigation.txt"
     }
   ],
-  "latest_run_note": "2026-12-31: Vivado 2018.2 full nine-test regression after shortening and widening the centre ramp art. Eight tests passed; tb_level1 passed its PS/2 route on the new ramp (1769 frames, 61 s left). tb_level2 keeps its known crate shelf failure at frame 2551."
+  "latest_run_note": "2026-12-31: Vivado 2018.2 full nine-test regression after making the level one ledge slab a one-way jump-through platform. Eight tests passed; tb_level1 passed its PS/2 route and the new jump-through-slab checks (1769 frames, 61 s left). tb_level2 keeps its known crate shelf failure at frame 2551."
 }

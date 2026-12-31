@@ -241,6 +241,16 @@ module tb_level1;
         check(d.l1.box_x==58 && d.l1.box_y==176,"crate at home");
         runf(4,12); runf(2,10); runf(0,12);
         check(ay==160 && ax>=58 && ax<=70,"red stands on crate top");
+        // Ledge slab is one-way: from the middle floor right under it one
+        // jump pops through to its top, the next lands on the centre ramp.
+        place_pair(398,208,250,208); runf(0,2);
+        check(ax==398 && ay==208,"red under slab");
+        runf(4,26); runf(0,12);
+        check(ax==398 && ay==152 && d.l1.grounded[0],"jump through slab from below");
+        runf(4,26); runf(0,12);
+        check(ax==398 && ay==105 && d.l1.grounded[0],"jump from slab onto ramp");
+        runf(1,38);
+        check(ax==322 && ay==76 && d.l1.green_pad,"walk up the ramp to the green plate");
         // Seesaw: a single body tilts it left and dumps onto the floor below the doors.
         place_pair(200,208,152,334); runf(0,60);
         check(d.l1.tilt_neg==1 && d.l1.tilt_mag==53,"light side cannot hold");

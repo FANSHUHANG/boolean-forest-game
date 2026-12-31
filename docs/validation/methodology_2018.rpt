@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date         : Thu Dec 31 13:58:58 2026
+| Date         : Thu Dec 31 15:41:13 2026
 | Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_methodology -file <repository>/outputs/validation/methodology_2018.rpt
 | Design       : boolean_top
@@ -23,12 +23,12 @@ Table of Contents
           Floorplan: impl_1
       Design limits: <entire design considered>
              Max violations: <unlimited>
-             Violations found: 13
+             Violations found: 11
 +----------+----------+---------------------------+------------+
 | Rule     | Severity | Description               | Violations |
 +----------+----------+---------------------------+------------+
 | DPIR-1   | Warning  | Asynchronous driver check | 7          |
-| SYNTH-13 | Warning  | combinational multiplier  | 6          |
+| SYNTH-13 | Warning  | combinational multiplier  | 4          |
 +----------+----------+---------------------------+------------+
 
 2. REPORT DETAILS
@@ -70,30 +70,20 @@ Related violations: <none>
 
 SYNTH-13#1 Warning
 combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/p_0_out.
+Detected combinational multiplier in DSP instance scene/l1/seesaw_y3.
 Related violations: <none>
 
 SYNTH-13#2 Warning
 combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/p_0_out__0.
+Detected combinational multiplier in DSP instance scene/l1/seesaw_y4.
 Related violations: <none>
 
 SYNTH-13#3 Warning
 combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/seesaw_y3.
-Related violations: <none>
-
-SYNTH-13#4 Warning
-combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/seesaw_y4.
-Related violations: <none>
-
-SYNTH-13#5 Warning
-combinational multiplier
 Detected combinational multiplier in DSP instance scene/l1/seesaw_y53.
 Related violations: <none>
 
-SYNTH-13#6 Warning
+SYNTH-13#4 Warning
 combinational multiplier
 Detected combinational multiplier in DSP instance scene/l1/seesaw_y54.
 Related violations: <none>

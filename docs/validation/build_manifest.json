@@ -7,13 +7,13 @@
   "top": "boolean_top",
   "bitstream": "outputs/boolean_top_2018.bit",
   "bitstream_bytes": 2192119,
-  "bitstream_sha256": "af7d46821cc598ddc49e6790fe5cd398dc2d2f7a40874a0825c3d4622ac2e98f",
-  "wns_ns": 0.531,
+  "bitstream_sha256": "bc0d4364f3117e3e624cf292ff2d3ff32bf97ccfb7425b0ee2307e34041447d7",
+  "wns_ns": 0.841,
   "tns_ns": 0.0,
-  "whs_ns": 0.122,
+  "whs_ns": 0.119,
   "ths_ns": 0.0,
-  "slice_luts": 14380,
-  "slice_registers": 1158,
+  "slice_luts": 14377,
+  "slice_registers": 1156,
   "bram_tiles": 0,
   "dsps": 25,
   "bufg": 3,
@@ -31,8 +31,8 @@
     "13 output ports without output delay",
     "9 input ports without input delay covered by user false path"
   ],
-  "build_validation_note": "Vivado 2018.2 synthesis, implementation, timing/DRC/methodology report export and bitgen completed after the first level centre ramp was redrawn shorter and wider (13 px plank, 374..406 x 92..132); level 2 and level 3 files unchanged.",
+  "build_validation_note": "Vivado 2018.2 synthesis, implementation, timing/DRC/methodology report export and bitgen completed after the level one ledge slab became a one-way jump-through platform (jump from the middle floor right under the slab onto it, then onto the centre ramp); level 2 and level 3 files unchanged.",
   "verify_rebuild_scope": "Migration baseline only. The helper was not rerun for the current merged level 1/2/3 build.",
   "drc_warnings": 36,
-  "methodology_warnings": 7
+  "methodology_warnings": 11
 }
