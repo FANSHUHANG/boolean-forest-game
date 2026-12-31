@@ -151,7 +151,7 @@ module tb_level1;
         runf(4,12); runf(6,12); runf(0,14);
         check(ay==152 && ax==394,"red on slab");
         runf(4,40);
-        check(ay==116 && ax==394,"red on ramp");
+        check(ay==100 && ax==394,"red on ramp");
         runf(1,40);
         check(ay==76 && ax==314 && d.l1.green_pad,"red on green plate");
         // Blue pushes the crate right through the held gate into the hatch.
@@ -166,9 +166,9 @@ module tb_level1;
         check(bx==326,"blue backs off the hatch");
         // Red descends the ramp, drops through the hatch and lands on the crate.
         walk(0,404);
-        runf(2,4); runf(0,50);
-        check(ax==410 && ay==152,"red rests on slab");
-        runf(2,1); runf(0,70);
+        runf(2,2); runf(0,50);
+        check(ax==408 && ay==152,"red rests on slab");
+        runf(2,2); runf(0,70);
         check(ax==412 && ay==386,"red on the basin bank");
         runf(1,2); runf(0,70);
         check(ax==408 && ay==392,"red stands on the crate");

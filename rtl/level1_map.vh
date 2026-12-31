@@ -83,8 +83,8 @@ function [9:0] ramp_y;
     reg [15:0] d;
     begin
         ramp_y=0; d=0;
-        if(xx>=382 && xx<=412) begin
-            ramp_y=92+(({6'b0,xx}-16'd382)<<1);
+        if(xx>=382 && xx<=414) begin
+            ramp_y=92+(((({6'b0,xx}-16'd382))*16'd5)>>2);
         end else if(xx>=420 && xx<=452) begin
             ramp_y=356+(((16'd452-{6'b0,xx})*16'd23)>>4);
         end

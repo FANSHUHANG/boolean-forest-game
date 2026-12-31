@@ -20,11 +20,13 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire [9:0] leaf_x=vine+(leaf_h[3] ? 1 : 0);
     wire [4:0] block_u=x[4:0]^{y[3],4'b0};
     // The centre ramp is sampled at the same body-centre column as physics.
-    wire [9:0] rtop=(x>=10'd374 && x<=10'd404) ? ramp_y(x+10'd8) :
+    wire [9:0] rtop=(x>=10'd374 && x<=10'd406) ? ramp_y(x+10'd8) :
                      (x>=10'd416) ? ramp_y(x) : 10'd0;
     wire [9:0] sboard=(x>=10'd160 && x<=10'd352) ? seesaw_y(x,tilt_mag,tilt_neg) : 10'd0;
     wire [9:0] ry_s=sboard!=10'd0 ? sboard : rtop;
     wire ry_on=sboard!=10'd0 || rtop!=10'd0;
+    // Wider plank on the ledge ramp; the seesaw and basin bank stay thin.
+    wire [4:0] ry_h=(sboard!=10'd0 || x>=10'd410) ? 5'd8 : 5'd13;
     wire lava_mid=x>=LAVA_L && x<LAVA_R && y>=MID && y<MID+8;
     wire lava_pit=x>=PIT_L && x<PIT_R && y>=FLOOR && y<FLOOR+12;
     wire water_pool=x>=FLOW && x<FLOW_R && y>=FLOW_Y && y<FLOW_B;
@@ -125,11 +127,11 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
             else if(!rock(x,y+3,1,1)) rgb=24'h503b29;
         end
         // Ramps: moving seesaw plank, ledge slopes and the pool bank.
-        if(ry_on && y>=ry_s && y<ry_s+8) begin
+        if(ry_on && y>=ry_s && y<ry_s+{5'b0,ry_h}) begin
             rgb=(x[5]^y[4]) ? 24'h8f7a4d : 24'h9c8355;
             if(y<ry_s+2) rgb=24'hf8d482;
             else if(y==ry_s+2) rgb=24'hcaa463;
-            else if(y>=ry_s+7) rgb=24'h3d2f1d;
+            else if(y>=ry_s+{5'b0,ry_h}-10'd1) rgb=24'h3d2f1d;
             else if(x[3:0]==0) rgb=24'h6f5939;
         end
         // Seesaw pivot: amber ball on an A-frame under the plank.

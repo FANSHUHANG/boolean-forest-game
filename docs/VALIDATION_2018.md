@@ -1,6 +1,6 @@
 # Vivado 2018.2 发布验证记录
 
-> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `b6297432fae2799ab9ed787876e11916733777dc450c4bded9db3bb7c67c992a`，时序 WNS `1.293 ns`、WHS `0.046 ns`，DRC 与方法学均 0 违规。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
+> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `af7d46821cc598ddc49e6790fe5cd398dc2d2f7a40874a0825c3d4622ac2e98f`（第一关中央斜板改短加宽后重建），时序 WNS `0.531 ns`、WHS `0.122 ns`，DRC 与方法学均 0 违规。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
 
 验证工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618，器件 `xc7s50csga324-1`，顶层 `boolean_top`。
 
@@ -18,7 +18,7 @@
 | 测试台 | 结果 | 本次范围 |
 | --- | --- | --- |
 | tb_game | PASS | 原第一关与第三关按键合作路线，含放大、按钮、上层平台、升降机关 |
-| tb_level1 | PASS | 森林第一关按键路线（1770 帧、剩 61 秒、gems=64）与机关/液体/宝石/双门/水梯/暂停/90 秒超时断言 |
+| tb_level1 | PASS | 森林第一关按键路线（1769 帧、剩 61 秒、gems=64）与机关/液体/宝石/双门/水梯/暂停/90 秒超时断言 |
 | tb_level2 | FAIL | 已越过毒液跳跃段，在 `crate shelf` 断言第 2551 帧失败，后续段未执行 |
 | tb_resize | PASS | 48×48 放大上限、按钮按压门控、暂停与继续、角色支撑和固定种子随机输入 |
 | tb_visual | PASS | 第三关角色映射、按钮、橙青门墙、石砖平台层次及升降轨道像素检查 |
@@ -27,7 +27,7 @@
 | tb_static_level | PASS | 一帧 800×525 回绕与有效视频区域 |
 | tb_navigation | PASS | BTN0 重开当前关卡，BTN1 返回关卡选择界面 |
 
-`tb_level1` 输出 `FOREST_ROUTE_PASS frames=1770 remaining=61 gems=64`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`。路线纯用 PS/2 串行按键与按钮驱动，没有坐标注入。
+`tb_level1` 输出 `FOREST_ROUTE_PASS frames=1769 remaining=61 gems=64`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`。路线纯用 PS/2 串行按键与按钮驱动，没有坐标注入。
 
 `tb_level2` 当前输出：`Fatal: crate shelf frame=2551 A=524,152 B=404,121 lifts=280,217 state=2 crate=362,128`。该失败属于第二关既有未决问题，第一关并线未改动其物理、地图或该断言；`tb_level2` 中检查第一关菜单入口的三行断言已随第一关重写改为检查 `forest` 启动与重开。测试在此中止，第二关后续机关与超时段没有本次通过证据。
 
@@ -48,17 +48,17 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 1.293 ns / 0.046 ns |
+| 已约束路径 WNS / WHS | 0.531 ns / 0.122 ns（2746 个端点） |
 | TNS / THS | 0 / 0 |
 | WPWS / TPWS | 3.000 ns / 0 |
 | 时序端点 | 2735 |
 | 布线错误 | 0 |
 | DRC / 方法学违规 | 0 错误（36 条 DPIP-1、7 条 DPIR-1 警告） |
-| LUT / 寄存器 | 14192 / 1155 |
+| LUT / 寄存器 | 14380 / 1158 |
 | BRAM / DSP | 0 / 25 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `b6297432fae2799ab9ed787876e11916733777dc450c4bded9db3bb7c67c992a` |
+| bit SHA-256 | `af7d46821cc598ddc49e6790fe5cd398dc2d2f7a40874a0825c3d4622ac2e98f` |
 
 随附 [bit](../outputs/boolean_top_2018.bit)、[校验文件](../outputs/boolean_top_2018.bit.sha256)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 
