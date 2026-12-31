@@ -1,14 +1,14 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
-------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date         : Wed Dec 30 16:00:06 2026
-| Host         : QI running 64-bit major release  (build 9200)
+| Date         : Thu Dec 31 12:36:04 2026
+| Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_methodology -file <repository>/outputs/validation/methodology_2018.rpt
 | Design       : boolean_top
 | Device       : xc7s50csga324-1
 | Speed File   : -1
 | Design State : Routed
-------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------
 
 Report Methodology
 
@@ -23,11 +23,48 @@ Table of Contents
           Floorplan: impl_1
       Design limits: <entire design considered>
              Max violations: <unlimited>
-             Violations found: 0
-+------+----------+-------------+------------+
-| Rule | Severity | Description | Violations |
-+------+----------+-------------+------------+
-+------+----------+-------------+------------+
+             Violations found: 7
++--------+----------+---------------------------+------------+
+| Rule   | Severity | Description               | Violations |
++--------+----------+---------------------------+------------+
+| DPIR-1 | Warning  | Asynchronous driver check | 7          |
++--------+----------+---------------------------+------------+
 
 2. REPORT DETAILS
 -----------------
+DPIR-1#1 Warning
+Asynchronous driver check
+DSP scene/l1/view/bd2 input pin scene/l1/view/bd2/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+DPIR-1#2 Warning
+Asynchronous driver check
+DSP scene/l1/view/bd2 input pin scene/l1/view/bd2/B[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+DPIR-1#3 Warning
+Asynchronous driver check
+DSP scene/l1/view/bd20 input pin scene/l1/view/bd20/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+DPIR-1#4 Warning
+Asynchronous driver check
+DSP scene/l1/view/bd20 input pin scene/l1/view/bd20/B[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+DPIR-1#5 Warning
+Asynchronous driver check
+DSP scene/l1/view/lg input pin scene/l1/view/lg/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+DPIR-1#6 Warning
+Asynchronous driver check
+DSP scene/l1/view/ramp_y32 input pin scene/l1/view/ramp_y32/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+DPIR-1#7 Warning
+Asynchronous driver check
+DSP scene/l1/view/seesaw_y94 input pin scene/l1/view/seesaw_y94/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+Related violations: <none>
+
+

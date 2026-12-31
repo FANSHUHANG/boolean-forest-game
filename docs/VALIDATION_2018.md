@@ -1,27 +1,25 @@
 # Vivado 2018.2 发布验证记录
 
-> 2026-12-31 合并说明：第 2 关平台与倒计时修复已合并入 `main` 并重新构建正式版 bit，当前 SHA-256 为 `572BCBCE21A26CB53ABC3DBADB6294B2CE3DC36483B37B6A7ECD4772A0143C21`，时序 WNS `8.515 ns`、WHS `0.073 ns`、DRC 0 违规。下方 2026-12-30 的仿真统计与旧 bit 数值为合并前记录；合并后 `tb_level2` 已通过毒液跳跃段，但仍在 `crate shelf` 断言处失败。
+> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `b6297432fae2799ab9ed787876e11916733777dc450c4bded9db3bb7c67c992a`，时序 WNS `1.293 ns`、WHS `0.046 ns`，DRC 与方法学均 0 违规。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
 
-验证日期为 2026-12-30，工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618。测试与构建在独立发布工作副本中进行，未覆盖原开发目录的未提交修改。
+验证工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618，器件 `xc7s50csga324-1`，顶层 `boolean_top`。
 
-## 结论与已知问题
+## 结论与已知问题（2026-12-31 合并版）
 
-**当前八组回归中七组通过，第二关自动路线仍在毒液跳跃处失败。**
+本轮将第一关重做后的 `forest` 场景接入 2026-12-31 的新主线（含第 2 关右侧低台阶、180 秒倒计时与四位七段数码管 `分.秒` 显示修复、BTN1 `level_back` 导航），并在合并后的 RTL 上重跑九组回归、重新综合实现生成 bit。
 
-本轮统一第三关门与平台的神庙石砖外观，补足橙青实体墙面、内外门框、亮色平台顶沿、分段石砖侧面和底部阴影。另保留角色放大和平台高度调整。放大上限从 32×32 提高到 48×48 像素，即原始 16×16 角色的三倍。只有角色脚底持续压住“+”按钮时才增长，离开按钮后立即暂停，回到按钮会继续增长。上层平台、出口地面和升降终点均上移 16 像素，相关碰撞、渲染及按键路线同步更新。缩小按钮仍可将角色恢复到正常尺寸。
+- 第一关 `forest`：地图、机关与画面按设计参考图及上板试玩反馈实现，菜单第一关槽位由 `game_scene` 交给它；旧第一关 RTL 保留在 `game.v`，`tb_game` 继续覆盖。玩法、坐标与边界见 [第一关文档](LEVEL1.md)。
+- 第二关：保留上游的右侧低台阶修正与 180 秒倒计时；七段数码管仅在第二关激活时切到 `分.秒` 模式，第一关仍显示两位秒数。`game_scene` 的 `seconds` 位宽扩到 8 位并引出 `level2_active`。
+- 第三关与菜单：保留神庙外观统一、48×48 放大、升降平台与 BTN0/BTN1 导航逻辑。
+- 合并时仅做必要的接口与测试适配：`rtl/level2.v` 的 `game_scene` 同时保留 `level2_active`/8 位计时与 `forest` 槽位；`sim/tb_level1.sv` 与上游新增的 `sim/tb_navigation.sv` 同步 12 端口实例化。本关未修改第二关物理或断言。
 
-2026-12-30 使用 Windows Vivado 2018.2 重跑全部八组回归。`tb_game`、`tb_resize`、`tb_visual`、`tb_controls`、`tb_feel`、`tb_static_level` 和 `tb_navigation` 通过。`tb_level2` 保留原有失败断言，并在毒液跳跃段复现失败。新增断言覆盖角色放大上限、离开按钮时暂停、回到按钮后继续增长、上层平台渲染和升降平台的新终点高度。本次视觉回归还检查了橙色与青色实体门墙、门框颜色层次，以及平台顶沿、砖石侧面和底部阴影。
-
-`tb_level2` 从菜单选择第二关，经 PS/2 串行按键驱动。在当前测试的第 441 帧，红方从低层右侧尝试向左跨越毒液时触发死亡，测试以 `route death/timeout` 失败。此前红方到达 x=416、y=376，跳跃后在 x=344、y=375 附近仍未跨出毒液碰撞区域，随后回到出生点。完整路线没有使用坐标注入。
-
-该现象需要结合最新短跳参数、地图与合作玩法目标继续修复或重新设计路线。尚未证明所有可能的合作路线都不可通关。测试在此中止，因此本次未执行到第二关后续机关定向断言及完整 90 秒超时段，不能将旧版 2025 的相关结果沿用为本次通过证据。
-
-## 仿真结果
+### 仿真结果（2026-12-31，九组）
 
 | 测试台 | 结果 | 本次范围 |
 | --- | --- | --- |
-| tb_game | PASS | 第一关和第三关按键合作路线，含放大、按钮、上层平台、升降机关 |
-| tb_level2 | FAIL | 菜单与 PS/2 输入成功，毒液跳跃处失败，后续段未执行 |
+| tb_game | PASS | 原第一关与第三关按键合作路线，含放大、按钮、上层平台、升降机关 |
+| tb_level1 | PASS | 森林第一关按键路线（1770 帧、剩 61 秒、gems=64）与机关/液体/宝石/双门/水梯/暂停/90 秒超时断言 |
+| tb_level2 | FAIL | 已越过毒液跳跃段，在 `crate shelf` 断言第 2551 帧失败，后续段未执行 |
 | tb_resize | PASS | 48×48 放大上限、按钮按压门控、暂停与继续、角色支撑和固定种子随机输入 |
 | tb_visual | PASS | 第三关角色映射、按钮、橙青门墙、石砖平台层次及升降轨道像素检查 |
 | tb_controls | PASS | PS/2 接收、扩展键与译码相关断言 |
@@ -29,42 +27,62 @@
 | tb_static_level | PASS | 一帧 800×525 回绕与有效视频区域 |
 | tb_navigation | PASS | BTN0 重开当前关卡，BTN1 返回关卡选择界面 |
 
+`tb_level1` 输出 `FOREST_ROUTE_PASS frames=1770 remaining=61 gems=64`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`。路线纯用 PS/2 串行按键与按钮驱动，没有坐标注入。
+
+`tb_level2` 当前输出：`Fatal: crate shelf frame=2551 A=524,152 B=404,121 lifts=280,217 state=2 crate=362,128`。该失败属于第二关既有未决问题，第一关并线未改动其物理、地图或该断言；`tb_level2` 中检查第一关菜单入口的三行断言已随第一关重写改为检查 `forest` 启动与重开。测试在此中止，第二关后续机关与超时段没有本次通过证据。
+
 [机器可读结果](validation/simulation_results.json) 记录各测试期望及实际通过标记，对应的 `.txt` 文件保存仿真输出。日志中的工作目录已替换为 `<repository>`。主测试使用缩短帧间隔，行为仿真并不验证真实 HDMI 电气输出。
 
-复现全部测试或单独复现失败场景。
+复现全部测试或单独复现失败场景：
 
 ```powershell
 vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl
 vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tclargs tb_level2
 ```
 
-脚本会继续执行其余选中的测试，在有失败时返回非零状态。请保留这个失败行为，以便后续 AI 修复后验证。
+脚本会继续执行其余选中的测试，在有失败时返回非零状态。请保留这个失败行为，以便后续修复后验证。
 
-## 工程与 bit 构建
+## 工程与 bit 构建（2026-12-31 合并版）
 
-在 Vivado 2018.2 中重新完成综合、布局布线、报告导出和 bit 覆盖生成。构建使用 `scripts/build_2018.tcl` 与 `scripts/export_2018.tcl`。[阶段输出摘录](validation/build_stages.txt) 记录本次构建结果。
+在 Vivado 2018.2 中重新完成综合、布局布线、报告导出和 bit 覆盖生成。构建使用 `scripts/build_2018.tcl` 与 `scripts/export_2018.tcl`，会话日志 0 条 ERROR。[阶段输出摘录](validation/build_stages.txt) 记录本次构建结果。
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 7.945 ns / 0.122 ns |
+| 已约束路径 WNS / WHS | 1.293 ns / 0.046 ns |
 | TNS / THS | 0 / 0 |
+| WPWS / TPWS | 3.000 ns / 0 |
+| 时序端点 | 2735 |
 | 布线错误 | 0 |
-| DRC / 方法学违规 | 0 / 0 |
-| LUT / 寄存器 | 9284 / 910 |
-| BRAM / DSP | 0 / 0 |
+| DRC / 方法学违规 | 0 错误（36 条 DPIP-1、7 条 DPIR-1 警告） |
+| LUT / 寄存器 | 14192 / 1155 |
+| BRAM / DSP | 0 / 25 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `bb99e5432db51c8eebf0625598ea39685bcfd5a9159afd6db2a4ea675938eb05` |
+| bit SHA-256 | `b6297432fae2799ab9ed787876e11916733777dc450c4bded9db3bb7c67c992a` |
 
-随附 [bit](../outputs/boolean_top_2018.bit)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
+随附 [bit](../outputs/boolean_top_2018.bit)、[校验文件](../outputs/boolean_top_2018.bit.sha256)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 
-综合顶层为 `boolean_top`，器件为 `xc7s50csga324-1`，不依赖生成的 XCI 或 Block Design。重建前从已生成的迁移工程捕获结构清单，重建后使用 `verify_rebuild` 检查顶层、综合与实现运行、BD 和 IP 数量，并扫描最终导出会话日志中的 ERROR 行。
+综合顶层为 `boolean_top`，不依赖生成的 XCI 或 Block Design。迁移阶段捕获的结构清单与 `verify_rebuild` 检查仅属于历史基线（`verify_rebuild_scope` 已注明），本轮未重跑该辅助检查；本轮构建结果以新的阶段输出和实现报告为准。结构检查范围有限，不代表仿真、网表功能等价或实板验证。
 
-迁移阶段的结构检查结果为 `verify_rebuild: PASS`。本轮未重跑该辅助检查，其随附输出属于迁移基线。本轮构建结果以新的阶段输出和实现报告为准。
+[构建输入哈希](validation/build_sources.sha256) 使用 LF 换行形式，覆盖 RTL（含 `rtl/level1.*`、`rtl/level2_debug.vh`）、地图头文件、HDMI HDL 与 XDC。报告中的本机路径与主机名已替换，并清理行尾空白，测量数值保持不变。
 
-结构检查的范围有限，不代表仿真、网表功能等价或实板验证。[结构基线](validation/verification_manifest.tcl) 与[结构复核输出](validation/rebuild_verification.txt) 随附于仓库。
+## 历史记录（合并前）
 
-[构建输入哈希](validation/build_sources.sha256) 使用 Git 分发的 LF 换行形式，覆盖 RTL、地图头文件、HDMI HDL 与 XDC。报告中的本机路径与主机名已作替换，并清理行尾空白，测量数值保持不变。
+### 2026-12-31 · 第 2 关平台与倒计时修复（`FANSHUHANG` 分支，合并前记录）
+
+- 左侧出生站台恢复 `x=16..68`；右上红宝石下方砖砌低台阶左端延伸到 `x=136`。倒计时改为 180 秒，HUD 显示 `03:00 → 00:00`；板载四位七段数码管在第二关显示 `分.秒`，第一关保留两位秒数。分钟十位固定为 0，修复实板 `13:00` 显示问题。
+- 合并入新主线时正式版 bit SHA-256 `572BCBCE21A26CB53ABC3DBADB6294B2CE3DC36483B37B6A7ECD4772A0143C21`、WNS 8.515 ns / WHS 0.073 ns、DRC 0 违规；该 bit 仅含第二关修复与旧第一关，不含 `forest`，已被本节顶部的新 bit 取代。
+- 说明见 [第 2 关更新说明](LEVEL2_UPDATE.md) 与 [第 2 关调试说明](LEVEL2_DEBUG.md)。
+
+### 2026-12-30 · 第一关森林场景覆盖（独立开发记录）
+
+- 新增 `forest`（`rtl/level1.v`、`rtl/level1_map.vh`、`rtl/level1_view.v`）与 `sim/tb_level1.sv`：真跷跷板配重、石箱重量 3 与垫脚石、48 px 缺口与滑梯、按板/闸门/黄门显示规则、斜坡单向薄面、90 秒倒计时。独立基线上 `tb_level1` 通过（1770 帧、剩 61 秒、gems=64），预览图 `outputs/game/forest_ready.png`、`forest_plate.png`、`forest_win.png` 由 RTL 生成。
+- 当时构建（合并前）bit SHA-256 `dbdee0ba80d1e8f518ca66f15a5a3946822077337839b0a15d7535ac148668eb`，WNS 0.753 ns / WHS 0.122 ns，LUT 13756 / REG 1135 / DSP 25。该数值仅属历史阶段。
+
+### 2026-12-30 · 第三关神庙外观统一与角色放大
+
+- 第三关双门补齐橙青实体墙块、分层门框、门洞和门槛，平台补亮色顶边、砖石侧面与底部阴影；角色放大上限 48×48，离开“+”按钮暂停，上层平台/出口/升降终点上移 16 px。
+- 当时八组回归中七组通过，`tb_level2` 在毒液跳跃处失败（第 441 帧）；该失败已在 2026-12-31 第 2 关修复后前移为 `crate shelf` 断言失败。
 
 ## 时序与硬件边界
 
@@ -78,4 +96,4 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 ## 历史证据
 
-旧版 2025 报告位于 `outputs/bitstream_fix/` 与 `outputs/level2/`。它们的工具版本、源码和数值属于历史阶段。本轮从最新 `tb_game` 的 RTL 像素输出重新生成 `outputs/game/level1.png`、`level1_wall_open.png` 和 `ready.png`，本轮还从 RTL 重新生成第三关门墙与平台预览图 `outputs/game/level3.png`。其他 PNG 仍属于历史版本。历史资料入口见 [docs/history](history/README.md)。
+旧版 2025 报告位于 `outputs/bitstream_fix/` 与 `outputs/level2/`。它们的工具版本、源码和数值属于历史阶段。`outputs/game/` 中第一关三张预览图与第三关门墙/平台预览图由 RTL 像素输出生成；其他 PNG 属于历史版本。历史资料入口见 [docs/history](history/README.md)。

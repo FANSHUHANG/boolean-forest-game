@@ -1,14 +1,14 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
---------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date         : Wed Dec 30 16:00:04 2026
-| Host         : QI running 64-bit major release  (build 9200)
+| Date         : Thu Dec 31 12:36:00 2026
+| Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_drc -file <repository>/outputs/validation/drc_2018.rpt
 | Design       : boolean_top
 | Device       : xc7s50csga324-1
 | Speed File   : -1
 | Design State : Routed
---------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------
 
 Report DRC
 
@@ -24,11 +24,193 @@ Table of Contents
       Design limits: <entire design considered>
            Ruledeck: default
              Max violations: <unlimited>
-             Violations found: 0
-+------+----------+-------------+------------+
-| Rule | Severity | Description | Violations |
-+------+----------+-------------+------------+
-+------+----------+-------------+------------+
+             Violations found: 36
++--------+----------+------------------+------------+
+| Rule   | Severity | Description      | Violations |
++--------+----------+------------------+------------+
+| DPIP-1 | Warning  | Input pipelining | 36         |
++--------+----------+------------------+------------+
 
 2. REPORT DETAILS
 -----------------
+DPIP-1#1 Warning
+Input pipelining
+DSP scene/l1/p_0_out input scene/l1/p_0_out/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#2 Warning
+Input pipelining
+DSP scene/l1/p_0_out input scene/l1/p_0_out/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#3 Warning
+Input pipelining
+DSP scene/l1/p_0_out__0 input scene/l1/p_0_out__0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#4 Warning
+Input pipelining
+DSP scene/l1/p_0_out__1 input scene/l1/p_0_out__1/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#5 Warning
+Input pipelining
+DSP scene/l1/p_0_out__1 input scene/l1/p_0_out__1/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#6 Warning
+Input pipelining
+DSP scene/l1/p_0_out__2 input scene/l1/p_0_out__2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#7 Warning
+Input pipelining
+DSP scene/l1/ramp_y02 input scene/l1/ramp_y02/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#8 Warning
+Input pipelining
+DSP scene/l1/ramp_y12 input scene/l1/ramp_y12/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#9 Warning
+Input pipelining
+DSP scene/l1/ramp_y2 input scene/l1/ramp_y2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#10 Warning
+Input pipelining
+DSP scene/l1/seesaw_y03 input scene/l1/seesaw_y03/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#11 Warning
+Input pipelining
+DSP scene/l1/seesaw_y04 input scene/l1/seesaw_y04/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#12 Warning
+Input pipelining
+DSP scene/l1/seesaw_y04 input scene/l1/seesaw_y04/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#13 Warning
+Input pipelining
+DSP scene/l1/seesaw_y13 input scene/l1/seesaw_y13/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#14 Warning
+Input pipelining
+DSP scene/l1/seesaw_y14 input scene/l1/seesaw_y14/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#15 Warning
+Input pipelining
+DSP scene/l1/seesaw_y14 input scene/l1/seesaw_y14/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#16 Warning
+Input pipelining
+DSP scene/l1/seesaw_y23 input scene/l1/seesaw_y23/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#17 Warning
+Input pipelining
+DSP scene/l1/seesaw_y24 input scene/l1/seesaw_y24/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#18 Warning
+Input pipelining
+DSP scene/l1/seesaw_y24 input scene/l1/seesaw_y24/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#19 Warning
+Input pipelining
+DSP scene/l1/seesaw_y3 input scene/l1/seesaw_y3/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#20 Warning
+Input pipelining
+DSP scene/l1/seesaw_y33 input scene/l1/seesaw_y33/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#21 Warning
+Input pipelining
+DSP scene/l1/seesaw_y34 input scene/l1/seesaw_y34/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#22 Warning
+Input pipelining
+DSP scene/l1/seesaw_y34 input scene/l1/seesaw_y34/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#23 Warning
+Input pipelining
+DSP scene/l1/seesaw_y4 input scene/l1/seesaw_y4/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#24 Warning
+Input pipelining
+DSP scene/l1/seesaw_y4 input scene/l1/seesaw_y4/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#25 Warning
+Input pipelining
+DSP scene/l1/seesaw_y53 input scene/l1/seesaw_y53/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#26 Warning
+Input pipelining
+DSP scene/l1/seesaw_y54 input scene/l1/seesaw_y54/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#27 Warning
+Input pipelining
+DSP scene/l1/seesaw_y54 input scene/l1/seesaw_y54/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#28 Warning
+Input pipelining
+DSP scene/l1/view/bd2 input scene/l1/view/bd2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#29 Warning
+Input pipelining
+DSP scene/l1/view/bd2 input scene/l1/view/bd2/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#30 Warning
+Input pipelining
+DSP scene/l1/view/bd20 input scene/l1/view/bd20/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#31 Warning
+Input pipelining
+DSP scene/l1/view/bd20 input scene/l1/view/bd20/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#32 Warning
+Input pipelining
+DSP scene/l1/view/lg input scene/l1/view/lg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#33 Warning
+Input pipelining
+DSP scene/l1/view/ramp_y32 input scene/l1/view/ramp_y32/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#34 Warning
+Input pipelining
+DSP scene/l1/view/seesaw_y93 input scene/l1/view/seesaw_y93/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#35 Warning
+Input pipelining
+DSP scene/l1/view/seesaw_y94 input scene/l1/view/seesaw_y94/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+DPIP-1#36 Warning
+Input pipelining
+DSP scene/l1/view/seesaw_y94 input scene/l1/view/seesaw_y94/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+Related violations: <none>
+
+

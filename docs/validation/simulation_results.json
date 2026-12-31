@@ -22,6 +22,23 @@
       "log": "tb_game.txt"
     },
     {
+      "test": "tb_level1",
+      "status": "PASS",
+      "expected_markers": [
+        "FOREST_ROUTE_PASS",
+        "FOREST_MECHANISMS_PASS",
+        "FOREST_TIMEOUT_PASS",
+        "TEST_PASS"
+      ],
+      "observed_markers": [
+        "FOREST_ROUTE_PASS",
+        "FOREST_MECHANISMS_PASS",
+        "FOREST_TIMEOUT_PASS",
+        "TEST_PASS"
+      ],
+      "log": "tb_level1.txt"
+    },
+    {
       "test": "tb_level2",
       "status": "FAIL",
       "expected_markers": [
@@ -32,7 +49,7 @@
       ],
       "observed_markers": [],
       "log": "tb_level2.txt",
-      "observed_failure": "Fatal: route death/timeout frame=441 A=44,448 B=44,412 lifts=392,280 state=3 crate=362,128"
+      "observed_failure": "Fatal: crate shelf frame=2551 A=524,152 B=404,121 lifts=280,217 state=2 crate=362,128"
     },
     {
       "test": "tb_resize",
@@ -101,5 +118,5 @@
       "log": "tb_navigation.txt"
     }
   ],
-  "latest_run_note": "2026-12-30: Vivado 2018.2 full eight-test regression after the level 3 resize/platform update. Seven tests passed. tb_level2 retained its known route failure at frame 441."
+  "latest_run_note": "2026-12-31: Vivado 2018.2 full nine-test regression on the merged team mainline (forest first level, level 2 platform and 180 s countdown fix, level 3 temple and navigation). Eight tests passed; tb_level2 passed the former venom jump but still failed its crate shelf assertion at frame 2551."
 }

@@ -1,5 +1,5 @@
 Vivado Simulator 2018.2
 Time resolution is 1 ps
-Fatal: route death/timeout frame=441 A=44,448 B=44,412 lifts=392,280 state=3 crate=362,128
-Time: 893680 ns  Iteration: 0  Process: /tb_level2/check  File: <repository>/sim/tb_level2.sv
-$finish called at time : 893680 ns : File "<repository>/sim/tb_level2.sv" Line 22
+Fatal: crate shelf frame=2551 A=524,152 B=404,121 lifts=280,217 state=2 crate=362,128
+Time: 4935440 ns  Iteration: 0  Process: /tb_level2/check  File: <repository>/sim/tb_level2.sv
+$finish called at time : 4935440 ns : File "<repository>/sim/tb_level2.sv" Line 23
