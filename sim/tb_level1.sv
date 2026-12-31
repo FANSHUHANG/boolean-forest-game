@@ -146,14 +146,17 @@ module tb_level1;
         capture("level1_plate.hex");
         // Red passes the opened pillar gate.
         walk(0,404); check(ay==208 && ax==404,"red at hatch");
-        // Red hops the slab, lands on the centre ramp and climbs to the green plate.
+        // Red jumps onto the solid slab from its left, walks to the open strip
+        // right of the ramp tail, jumps and steers left onto the ramp, then
+        // climbs up to the green plate.
         walk(0,370);
         runf(4,12); runf(6,12); runf(0,14);
         check(ay==152 && ax==394,"red on slab");
-        runf(4,40);
-        check(ay==100 && ax==394,"red on ramp");
+        runf(2,5); check(ay==152 && ax==404,"red beside the ramp tail");
+        runf(4,10); runf(5,3); runf(0,20);
+        check(ay==105 && ax==398 && d.l1.grounded[0],"red lands on the ramp");
         runf(1,40);
-        check(ay==76 && ax==314 && d.l1.green_pad,"red on green plate");
+        check(ay==76 && ax==318 && d.l1.green_pad,"red on green plate");
         // Blue pushes the crate right through the held gate into the hatch.
         runf(16,120);
         check(by==208 && bx==394 && d.l1.box_x==410 && d.l1.box_y==176,"crate at hatch lip");
@@ -241,21 +244,31 @@ module tb_level1;
         check(d.l1.box_x==58 && d.l1.box_y==176,"crate at home");
         runf(4,12); runf(2,10); runf(0,12);
         check(ay==160 && ax>=58 && ax<=70,"red stands on crate top");
-        // Ledge slab is one-way: from the middle floor right under it one
-        // jump pops through to its top, the next lands on the centre ramp.
+        // Solid surfaces: the slab blocks jumps from the middle floor, the
+        // ramp blocks heads from the slab, and only the open strip right of
+        // the ramp tail leads up. The basin bank and the seesaw plank are
+        // solid underneath too.
         place_pair(398,208,250,208); runf(0,2);
         check(ax==398 && ay==208,"red under slab");
-        runf(4,26); runf(0,12);
-        check(ax==398 && ay==152 && d.l1.grounded[0],"jump through slab from below");
-        runf(4,26); runf(0,12);
-        check(ax==398 && ay==105 && d.l1.grounded[0],"jump from slab onto ramp");
+        runf(4,26);
+        check(ax==398 && ay==208 && d.l1.grounded[0],"slab underside blocks jump from below");
+        place_pair(394,152,250,208); runf(0,2);
+        runf(4,20);
+        check(ax==394 && ay==152 && d.l1.grounded[0],"ramp underside blocks jump from slab");
+        place_pair(370,208,250,208); runf(0,2);
+        runf(4,12); runf(6,12); runf(0,14);
+        check(ax==394 && ay==152 && d.l1.grounded[0],"side jump onto solid slab");
+        runf(2,5); check(ax==404 && ay==152,"slab strip right of ramp tail");
+        runf(4,10); runf(5,3); runf(0,20);
+        check(ax==398 && ay==105 && d.l1.grounded[0],"jump beside ramp tail and steer onto ramp");
         runf(1,38);
         check(ax==322 && ay==76 && d.l1.green_pad,"walk up the ramp to the green plate");
-        // The ramp tail stops at col 406 so the right half of the slab is open above.
-        place_pair(403,152,250,208); runf(0,2);
-        check(ax==403 && ay==152 && d.l1.grounded[0],"red on slab right half");
-        runf(4,26); runf(0,34);
-        check(ax==403 && ay==152 && d.l1.ramp_y(ax+8)==0,"no ramp above slab right half");
+        place_pair(432,440,250,208); runf(0,2);
+        runf(4,26); runf(0,40);
+        check(ax==432 && ay==440 && d.l1.grounded[0],"bank underside blocks jump from below");
+        place_pair(296,440,250,208); runf(0,2);
+        runf(4,26); runf(0,40);
+        check(ax==296 && ay==440 && d.l1.grounded[0],"seesaw plank underside blocks jump from below");
         // Seesaw: a single body tilts it left and dumps onto the floor below the doors.
         place_pair(200,208,152,334); runf(0,60);
         check(d.l1.tilt_neg==1 && d.l1.tilt_mag==53,"light side cannot hold");

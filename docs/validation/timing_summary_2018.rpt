@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date         : Thu Dec 31 16:24:04 2026
+| Date         : Thu Dec 31 17:42:46 2026
 | Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file <repository>/outputs/validation/timing_summary_2018.rpt
 | Design       : boolean_top
@@ -126,7 +126,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------
-      0.708        0.000                      0                 2790        0.122        0.000                      0                 2790        3.000        0.000                       0                  1226
+      0.829        0.000                      0                 2803        0.079        0.000                      0                 2803        3.000        0.000                       0                  1227
 
 
 All user specified timing constraints are met.
@@ -155,7 +155,7 @@ Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoin
 sys100                                                                                                                                                          3.000        0.000                       0                     1
   fast_raw                                                                                                                                                      5.845        0.000                       0                    10
   fb                                                                                                                                                            7.845        0.000                       0                     3
-  slow_raw          0.708        0.000                      0                 2639        0.122        0.000                      0                 2639       19.020        0.000                       0                  1212
+  slow_raw          0.829        0.000                      0                 2652        0.079        0.000                      0                 2652       19.020        0.000                       0                  1213
 
 
 ------------------------------------------------------------------------------------------------
@@ -174,7 +174,7 @@ From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS
 
 Path Group         From Clock         To Clock               WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints
 ----------         ----------         --------               -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------
-**async_default**  slow_raw           slow_raw                33.065        0.000                      0                  151        0.345        0.000                      0                  151
+**async_default**  slow_raw           slow_raw                31.147        0.000                      0                  151        0.332        0.000                      0                  151
 
 
 ------------------------------------------------------------------------------------------------
@@ -258,28 +258,28 @@ Max Period  n/a     MMCME2_ADV/CLKFBIN  n/a            100.000       10.000     
 From Clock:  slow_raw
   To Clock:  slow_raw
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.708ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.122ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.829ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.079ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack       19.020ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.708ns  (required time - arrival time)
-  Source:                 scene/l1/x_reg[0][4]/C
-                            (rising edge-triggered cell FDRE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
-  Destination:            scene/l1/y_reg[1][7]/D
+Slack (MET) :             0.829ns  (required time - arrival time)
+  Source:                 scene/l1/box_x_reg[4]_rep__0/C
+                            (rising edge-triggered cell FDSE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
+  Destination:            scene/l1/y_reg[1][8]/D
                             (rising edge-triggered cell FDRE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
   Path Group:             slow_raw
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            40.000ns  (slow_raw rise@40.000ns - slow_raw rise@0.000ns)
-  Data Path Delay:        39.132ns  (logic 20.639ns (52.742%)  route 18.493ns (47.258%))
-  Logic Levels:           27  (CARRY4=1 DSP48E1=4 LUT2=3 LUT3=2 LUT4=3 LUT5=2 LUT6=11 MUXF7=1)
-  Clock Path Skew:        -0.116ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    -1.536ns = ( 38.464 - 40.000 )
-    Source Clock Delay      (SCD):    -0.930ns
-    Clock Pessimism Removal (CPR):    0.490ns
+  Data Path Delay:        39.075ns  (logic 20.833ns (53.316%)  route 18.242ns (46.684%))
+  Logic Levels:           26  (CARRY4=1 DSP48E1=4 LUT2=5 LUT3=2 LUT4=1 LUT5=5 LUT6=7 MUXF7=1)
+  Clock Path Skew:        -0.036ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.526ns = ( 38.474 - 40.000 )
+    Source Clock Delay      (SCD):    -0.928ns
+    Clock Pessimism Removal (CPR):    0.562ns
   Clock Uncertainty:      0.091ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
     Discrete Jitter          (DJ):    0.168ns
@@ -297,71 +297,69 @@ Slack (MET) :             0.708ns  (required time - arrival time)
                                                      -6.950    -4.259 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           1.666    -2.592    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.096    -2.496 r  clocks/b1/O
-                         net (fo=1210, routed)        1.566    -0.930    scene/l1/pixel
-    SLICE_X14Y13         FDRE                                         r  scene/l1/x_reg[0][4]/C
+                         net (fo=1211, routed)        1.568    -0.928    scene/l1/pixel
+    SLICE_X15Y11         FDSE                                         r  scene/l1/box_x_reg[4]_rep__0/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X14Y13         FDRE (Prop_fdre_C_Q)         0.518    -0.412 r  scene/l1/x_reg[0][4]/Q
-                         net (fo=115, routed)         1.493     1.081    scene/l1/p_0_out__1_0[2]
-    SLICE_X11Y11         LUT3 (Prop_lut3_I0_O)        0.152     1.233 r  scene/l1/p_0_out__1_i_13/O
-                         net (fo=2, routed)           0.766     1.999    scene/l1/p_0_out__1_i_13_n_0
-    SLICE_X11Y17         LUT6 (Prop_lut6_I3_O)        0.326     2.325 r  scene/l1/p_0_out__1_i_2/O
-                         net (fo=2, routed)           0.392     2.717    scene/l1/p_0_out__1_i_2_n_0
-    DSP48_X0Y7           DSP48E1 (Prop_dsp48e1_A[8]_P[15])
-                                                      3.841     6.558 r  scene/l1/seesaw_y04/P[15]
-                         net (fo=1, routed)           0.965     7.523    scene/l1/seesaw_y04_n_90
-    DSP48_X0Y8           DSP48E1 (Prop_dsp48e1_A[15]_P[12])
-                                                      3.841    11.364 r  scene/l1/seesaw_y03/P[12]
-                         net (fo=7, routed)           1.079    12.443    scene/l1/seesaw_y03_n_93
-    SLICE_X12Y22         LUT2 (Prop_lut2_I1_O)        0.150    12.593 f  scene/l1/y[0][7]_i_199/O
-                         net (fo=3, routed)           0.498    13.090    scene/l1/y[0][7]_i_199_n_0
-    SLICE_X12Y22         LUT6 (Prop_lut6_I3_O)        0.328    13.418 r  scene/l1/y[0][7]_i_196/O
-                         net (fo=1, routed)           0.670    14.089    scene/l1/y[0][7]_i_196_n_0
-    SLICE_X12Y22         LUT6 (Prop_lut6_I2_O)        0.124    14.213 f  scene/l1/y[0][7]_i_179/O
-                         net (fo=2, routed)           0.839    15.051    scene/l1/y[0][7]_i_179_n_0
-    SLICE_X13Y23         LUT5 (Prop_lut5_I0_O)        0.124    15.175 r  scene/l1/y[0][7]_i_182/O
-                         net (fo=4, routed)           0.578    15.753    scene/l1/y[0][7]_i_182_n_0
-    SLICE_X13Y22         LUT6 (Prop_lut6_I1_O)        0.124    15.877 f  scene/l1/y[0][7]_i_184/O
-                         net (fo=1, routed)           0.502    16.378    scene/l1/y[0][7]_i_184_n_0
-    SLICE_X12Y21         LUT6 (Prop_lut6_I5_O)        0.124    16.502 r  scene/l1/y[0][7]_i_165/O
-                         net (fo=1, routed)           0.000    16.502    scene/l1/y[0][7]_i_165_n_0
-    SLICE_X12Y21         CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.533    17.035 r  scene/l1/y_reg[0][7]_i_110/CO[3]
-                         net (fo=1, routed)           0.811    17.847    scene/l1/a_on_board0
-    SLICE_X12Y14         LUT6 (Prop_lut6_I2_O)        0.124    17.971 f  scene/l1/y[0][7]_i_44/O
-                         net (fo=3, routed)           0.718    18.689    scene/l1/y[0][7]_i_44_n_0
-    SLICE_X29Y14         LUT6 (Prop_lut6_I5_O)        0.124    18.813 r  scene/l1/tilt_mag[5]_i_12/O
-                         net (fo=1, routed)           0.151    18.964    scene/l1/tilt_mag[5]_i_12_n_0
-    SLICE_X29Y14         LUT3 (Prop_lut3_I2_O)        0.124    19.088 f  scene/l1/tilt_mag[5]_i_9/O
-                         net (fo=1, routed)           0.766    19.855    scene/l1/tilt_mag[5]_i_9_n_0
-    SLICE_X40Y15         LUT6 (Prop_lut6_I2_O)        0.124    19.979 r  scene/l1/tilt_mag[5]_i_8/O
-                         net (fo=2, routed)           0.560    20.539    scene/l1/tilt_mag[5]_i_8_n_0
-    SLICE_X48Y15         LUT2 (Prop_lut2_I1_O)        0.124    20.663 r  scene/l1/tilt_mag[5]_i_6/O
-                         net (fo=6, routed)           0.415    21.078    scene/l1/tilt_mag[5]_i_6_n_0
-    SLICE_X49Y16         MUXF7 (Prop_muxf7_S_O)       0.276    21.354 r  scene/l1/tilt_mag_reg[3]_i_1/O
-                         net (fo=4, routed)           0.745    22.099    scene/l1/p_2_out[3]
-    DSP48_X1Y6           DSP48E1 (Prop_dsp48e1_B[3]_P[15])
-                                                      3.831    25.930 r  scene/l1/p_0_out/P[15]
-                         net (fo=1, routed)           0.965    26.894    scene/l1/p_0_out_n_90
-    DSP48_X1Y8           DSP48E1 (Prop_dsp48e1_A[15]_P[14])
-                                                      3.841    30.735 r  scene/l1/p_0_out__0/P[14]
-                         net (fo=11, routed)          1.092    31.828    scene/l1/p_0_out__0_n_91
-    SLICE_X56Y23         LUT4 (Prop_lut4_I1_O)        0.148    31.976 r  scene/l1/y[1][5]_i_5/O
-                         net (fo=2, routed)           0.817    32.793    scene/l1/y[1][5]_i_5_n_0
-    SLICE_X54Y23         LUT6 (Prop_lut6_I1_O)        0.328    33.121 f  scene/l1/y[1][4]_i_46/O
-                         net (fo=2, routed)           0.953    34.074    scene/l1/y[1][4]_i_46_n_0
-    SLICE_X54Y22         LUT4 (Prop_lut4_I1_O)        0.146    34.220 f  scene/l1/y[1][4]_i_24/O
-                         net (fo=8, routed)           0.734    34.954    scene/l1/y[1][4]_i_24_n_0
-    SLICE_X54Y23         LUT5 (Prop_lut5_I4_O)        0.354    35.308 f  scene/l1/y[1][8]_i_11/O
-                         net (fo=2, routed)           0.896    36.204    scene/l1/y[1][8]_i_11_n_0
-    SLICE_X51Y22         LUT2 (Prop_lut2_I0_O)        0.342    36.546 r  scene/l1/y[1][8]_i_6/O
-                         net (fo=2, routed)           0.169    36.715    scene/l1/y[1][8]_i_6_n_0
-    SLICE_X51Y22         LUT6 (Prop_lut6_I4_O)        0.326    37.041 r  scene/l1/y[1][7]_i_3/O
-                         net (fo=1, routed)           0.450    37.491    scene/l1/y[1][7]_i_3_n_0
-    SLICE_X49Y20         LUT6 (Prop_lut6_I0_O)        0.124    37.615 r  scene/l1/y[1][7]_i_2/O
-                         net (fo=1, routed)           0.469    38.084    scene/l1/y[1][7]_i_2_n_0
-    SLICE_X49Y20         LUT4 (Prop_lut4_I1_O)        0.118    38.202 r  scene/l1/y[1][7]_i_1/O
-                         net (fo=1, routed)           0.000    38.202    scene/l1/y[1][7]_i_1_n_0
-    SLICE_X49Y20         FDRE                                         r  scene/l1/y_reg[1][7]/D
+    SLICE_X15Y11         FDSE (Prop_fdse_C_Q)         0.456    -0.472 r  scene/l1/box_x_reg[4]_rep__0/Q
+                         net (fo=116, routed)         2.020     1.548    scene/l1/box_x_reg[4]_rep__0_n_0
+    SLICE_X15Y13         LUT5 (Prop_lut5_I4_O)        0.150     1.698 r  scene/l1/seesaw_y54_i_13/O
+                         net (fo=4, routed)           0.674     2.372    scene/l1/seesaw_y54_i_13_n_0
+    SLICE_X14Y13         LUT5 (Prop_lut5_I0_O)        0.326     2.698 r  scene/l1/seesaw_y54_i_3/O
+                         net (fo=2, routed)           0.707     3.405    scene/l1/A_0[7]
+    DSP48_X0Y6           DSP48E1 (Prop_dsp48e1_A[7]_P[15])
+                                                      3.841     7.246 r  scene/l1/seesaw_y4/P[15]
+                         net (fo=1, routed)           0.816     8.062    scene/l1/seesaw_y4_n_90
+    DSP48_X0Y7           DSP48E1 (Prop_dsp48e1_A[15]_P[12])
+                                                      3.841    11.903 r  scene/l1/seesaw_y3/P[12]
+                         net (fo=9, routed)           1.052    12.955    scene/l1/seesaw_y3_n_93
+    SLICE_X13Y17         LUT2 (Prop_lut2_I0_O)        0.152    13.107 f  scene/l1/box_y[4]_i_8/O
+                         net (fo=3, routed)           0.535    13.642    scene/l1/box_y[4]_i_8_n_0
+    SLICE_X12Y17         LUT6 (Prop_lut6_I3_O)        0.326    13.968 r  scene/l1/box_y[7]_i_19/O
+                         net (fo=3, routed)           0.432    14.400    scene/l1/box_y[7]_i_19_n_0
+    SLICE_X14Y17         LUT6 (Prop_lut6_I3_O)        0.124    14.524 f  scene/l1/box_y[4]_i_15/O
+                         net (fo=1, routed)           0.591    15.115    scene/l1/box_y[4]_i_15_n_0
+    SLICE_X15Y17         LUT5 (Prop_lut5_I0_O)        0.124    15.239 f  scene/l1/box_y[4]_i_9/O
+                         net (fo=8, routed)           0.589    15.829    scene/l1/box_y[4]_i_9_n_0
+    SLICE_X15Y15         LUT2 (Prop_lut2_I1_O)        0.118    15.947 r  scene/l1/box_y[6]_i_12/O
+                         net (fo=10, routed)          0.758    16.705    scene/l1/box_y[6]_i_12_n_0
+    SLICE_X13Y12         LUT6 (Prop_lut6_I3_O)        0.326    17.031 r  scene/l1/box_y[8]_i_98/O
+                         net (fo=1, routed)           0.000    17.031    scene/l1/box_y[8]_i_98_n_0
+    SLICE_X13Y12         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550    17.581 f  scene/l1/box_y_reg[8]_i_36/CO[3]
+                         net (fo=1, routed)           0.604    18.185    scene/l1/box_on_board0
+    SLICE_X13Y11         LUT2 (Prop_lut2_I1_O)        0.124    18.309 r  scene/l1/box_y[8]_i_11/O
+                         net (fo=10, routed)          0.570    18.879    scene/l1/box_y[8]_i_11_n_0
+    SLICE_X15Y10         LUT2 (Prop_lut2_I0_O)        0.118    18.997 r  scene/l1/tilt_mag[5]_i_14/O
+                         net (fo=1, routed)           1.279    20.275    scene/l1/tilt_mag[5]_i_14_n_0
+    SLICE_X12Y10         LUT6 (Prop_lut6_I3_O)        0.326    20.601 r  scene/l1/tilt_mag[5]_i_11/O
+                         net (fo=1, routed)           0.425    21.026    scene/l1/tilt_mag[5]_i_11_n_0
+    SLICE_X12Y10         LUT5 (Prop_lut5_I4_O)        0.116    21.142 r  scene/l1/tilt_mag[5]_i_8/O
+                         net (fo=2, routed)           0.470    21.612    scene/l1/tilt_mag[5]_i_8_n_0
+    SLICE_X13Y10         LUT2 (Prop_lut2_I1_O)        0.321    21.933 r  scene/l1/tilt_mag[5]_i_5/O
+                         net (fo=6, routed)           0.784    22.718    scene/l1/tilt_mag[5]_i_5_n_0
+    SLICE_X12Y5          MUXF7 (Prop_muxf7_S_O)       0.500    23.218 r  scene/l1/tilt_mag_reg[3]_i_1/O
+                         net (fo=4, routed)           0.831    24.048    scene/l1/p_2_out[3]
+    DSP48_X0Y5           DSP48E1 (Prop_dsp48e1_B[3]_P[14])
+                                                      3.829    27.877 r  scene/l1/p_0_out/P[14]
+                         net (fo=1, routed)           0.870    28.747    scene/l1/p_0_out_n_91
+    DSP48_X0Y4           DSP48E1 (Prop_dsp48e1_A[14]_P[15])
+                                                      3.841    32.588 r  scene/l1/p_0_out__0/P[15]
+                         net (fo=11, routed)          1.062    33.651    scene/l1/p_0_out__0_n_90
+    SLICE_X11Y12         LUT6 (Prop_lut6_I0_O)        0.124    33.775 f  scene/l1/y[1][8]_i_68/O
+                         net (fo=3, routed)           0.418    34.193    scene/l1/y[1][8]_i_68_n_0
+    SLICE_X11Y12         LUT3 (Prop_lut3_I1_O)        0.124    34.317 r  scene/l1/y[1][8]_i_43/O
+                         net (fo=2, routed)           0.433    34.750    scene/l1/y[1][8]_i_43_n_0
+    SLICE_X11Y12         LUT5 (Prop_lut5_I1_O)        0.150    34.900 r  scene/l1/y[1][3]_i_12/O
+                         net (fo=1, routed)           0.649    35.548    scene/l1/y[1][3]_i_12_n_0
+    SLICE_X11Y11         LUT4 (Prop_lut4_I0_O)        0.326    35.874 f  scene/l1/y[1][3]_i_10/O
+                         net (fo=9, routed)           0.829    36.703    scene/l1/y[1][3]_i_10_n_0
+    SLICE_X11Y8          LUT3 (Prop_lut3_I2_O)        0.150    36.853 r  scene/l1/y[1][8]_i_20/O
+                         net (fo=1, routed)           0.436    37.289    scene/l1/y[1][8]_i_20_n_0
+    SLICE_X11Y8          LUT6 (Prop_lut6_I4_O)        0.326    37.615 r  scene/l1/y[1][8]_i_7/O
+                         net (fo=1, routed)           0.407    38.022    scene/l1/y[1][8]_i_7_n_0
+    SLICE_X11Y8          LUT6 (Prop_lut6_I5_O)        0.124    38.146 r  scene/l1/y[1][8]_i_2/O
+                         net (fo=1, routed)           0.000    38.146    scene/l1/y[1][8]_i_2_n_0
+    SLICE_X11Y8          FDRE                                         r  scene/l1/y_reg[1][8]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock slow_raw rise edge)
@@ -374,16 +372,16 @@ Slack (MET) :             0.708ns  (required time - arrival time)
                                                      -7.208    35.342 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           1.587    36.929    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    37.020 r  clocks/b1/O
-                         net (fo=1210, routed)        1.443    38.464    scene/l1/pixel
-    SLICE_X49Y20         FDRE                                         r  scene/l1/y_reg[1][7]/C
-                         clock pessimism              0.490    38.954
-                         clock uncertainty           -0.091    38.863
-    SLICE_X49Y20         FDRE (Setup_fdre_C_D)        0.047    38.910    scene/l1/y_reg[1][7]
+                         net (fo=1211, routed)        1.453    38.474    scene/l1/pixel
+    SLICE_X11Y8          FDRE                                         r  scene/l1/y_reg[1][8]/C
+                         clock pessimism              0.562    39.036
+                         clock uncertainty           -0.091    38.945
+    SLICE_X11Y8          FDRE (Setup_fdre_C_D)        0.031    38.976    scene/l1/y_reg[1][8]
   -------------------------------------------------------------------
-                         required time                         38.910
-                         arrival time                         -38.202
+                         required time                         38.976
+                         arrival time                         -38.146
   -------------------------------------------------------------------
-                         slack                                  0.708
+                         slack                                  0.829
 
 
 
@@ -391,20 +389,20 @@ Slack (MET) :             0.708ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.122ns  (arrival time - required time)
-  Source:                 meta_reg[0]/C
-                            (rising edge-triggered cell FDRE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
-  Destination:            sync_reg[0]/D
-                            (rising edge-triggered cell FDRE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
+Slack (MET) :             0.079ns  (arrival time - required time)
+  Source:                 timing/pixel_x_reg[9]_rep/C
+                            (rising edge-triggered cell FDCE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
+  Destination:            timing/pixel_x_reg[5]/D
+                            (rising edge-triggered cell FDCE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
   Path Group:             slow_raw
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (slow_raw rise@0.000ns - slow_raw rise@0.000ns)
-  Data Path Delay:        0.197ns  (logic 0.141ns (71.611%)  route 0.056ns (28.389%))
-  Logic Levels:           0
-  Clock Path Skew:        0.000ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    -0.825ns
-    Source Clock Delay      (SCD):    -0.586ns
-    Clock Pessimism Removal (CPR):    -0.238ns
+  Data Path Delay:        0.433ns  (logic 0.209ns (48.287%)  route 0.224ns (51.713%))
+  Logic Levels:           1  (LUT6=1)
+  Clock Path Skew:        0.262ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.857ns
+    Source Clock Delay      (SCD):    -0.616ns
+    Clock Pessimism Removal (CPR):    -0.502ns
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -418,12 +416,14 @@ Slack (MET) :             0.122ns  (arrival time - required time)
                                                      -2.359    -1.692 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           0.489    -1.203    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026    -1.177 r  clocks/b1/O
-                         net (fo=1210, routed)        0.591    -0.586    pixel
-    SLICE_X65Y17         FDRE                                         r  meta_reg[0]/C
+                         net (fo=1211, routed)        0.561    -0.616    timing/pixel
+    SLICE_X38Y36         FDCE                                         r  timing/pixel_x_reg[9]_rep/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X65Y17         FDRE (Prop_fdre_C_Q)         0.141    -0.445 r  meta_reg[0]/Q
-                         net (fo=1, routed)           0.056    -0.390    meta[0]
-    SLICE_X65Y17         FDRE                                         r  sync_reg[0]/D
+    SLICE_X38Y36         FDCE (Prop_fdce_C_Q)         0.164    -0.452 f  timing/pixel_x_reg[9]_rep/Q
+                         net (fo=124, routed)         0.224    -0.229    timing/ramp_y32
+    SLICE_X35Y36         LUT6 (Prop_lut6_I1_O)        0.045    -0.184 r  timing/pixel_x[5]_i_1/O
+                         net (fo=1, routed)           0.000    -0.184    timing/pixel_x[5]
+    SLICE_X35Y36         FDCE                                         r  timing/pixel_x_reg[5]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock slow_raw rise edge)
@@ -436,15 +436,15 @@ Slack (MET) :             0.122ns  (arrival time - required time)
                                                      -3.141    -2.247 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           0.534    -1.713    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029    -1.684 r  clocks/b1/O
-                         net (fo=1210, routed)        0.860    -0.825    pixel
-    SLICE_X65Y17         FDRE                                         r  sync_reg[0]/C
-                         clock pessimism              0.238    -0.586
-    SLICE_X65Y17         FDRE (Hold_fdre_C_D)         0.075    -0.511    sync_reg[0]
+                         net (fo=1211, routed)        0.828    -0.857    timing/pixel
+    SLICE_X35Y36         FDCE                                         r  timing/pixel_x_reg[5]/C
+                         clock pessimism              0.502    -0.354
+    SLICE_X35Y36         FDCE (Hold_fdce_C_D)         0.092    -0.262    timing/pixel_x_reg[5]
   -------------------------------------------------------------------
-                         required time                          0.511
-                         arrival time                          -0.390
+                         required time                          0.262
+                         arrival time                          -0.184
   -------------------------------------------------------------------
-                         slack                                  0.122
+                         slack                                  0.079
 
 
 
@@ -460,8 +460,8 @@ Sources:            { clocks/mmcm/CLKOUT0 }
 Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
 Min Period        n/a     BUFG/I              n/a            2.155         40.000      37.845     BUFGCTRL_X0Y16   clocks/b1/I
 Max Period        n/a     MMCME2_ADV/CLKOUT0  n/a            213.360       40.000      173.360    MMCME2_ADV_X0Y1  clocks/mmcm/CLKOUT0
-Low Pulse Width   Slow    SRL16E/CLK          n/a            0.980         20.000      19.020     SLICE_X2Y22      tx/encg/c0_q_reg_srl2/CLK
-High Pulse Width  Slow    SRL16E/CLK          n/a            0.980         20.000      19.020     SLICE_X2Y22      tx/encg/c0_q_reg_srl2/CLK
+Low Pulse Width   Slow    SRL16E/CLK          n/a            0.980         20.000      19.020     SLICE_X2Y21      tx/encg/c0_q_reg_srl2/CLK
+High Pulse Width  Slow    SRL16E/CLK          n/a            0.980         20.000      19.020     SLICE_X2Y21      tx/encg/c0_q_reg_srl2/CLK
 
 
 
@@ -470,22 +470,22 @@ Path Group:  **async_default**
 From Clock:  slow_raw
   To Clock:  slow_raw
 
-Setup :            0  Failing Endpoints,  Worst Slack       33.065ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.345ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack       31.147ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.332ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             33.065ns  (required time - arrival time)
+Slack (MET) :             31.147ns  (required time - arrival time)
   Source:                 startup_reg[2]/C
                             (rising edge-triggered cell FDPE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
-  Destination:            timing/pixel_y_reg[8]_rep__1/CLR
+  Destination:            timing/pixel_x_reg[4]_rep/CLR
                             (recovery check against rising-edge clock slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
   Path Group:             **async_default**
   Path Type:              Recovery (Max at Slow Process Corner)
   Requirement:            40.000ns  (slow_raw rise@40.000ns - slow_raw rise@0.000ns)
-  Data Path Delay:        6.167ns  (logic 0.419ns (6.794%)  route 5.748ns (93.206%))
+  Data Path Delay:        7.999ns  (logic 0.419ns (5.238%)  route 7.580ns (94.762%))
   Logic Levels:           0
   Clock Path Skew:        -0.186ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    -1.540ns = ( 38.460 - 40.000 )
@@ -508,12 +508,12 @@ Slack (MET) :             33.065ns  (required time - arrival time)
                                                      -6.950    -4.259 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           1.666    -2.592    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.096    -2.496 r  clocks/b1/O
-                         net (fo=1210, routed)        1.625    -0.871    pixel
-    SLICE_X0Y51          FDPE                                         r  startup_reg[2]/C
+                         net (fo=1211, routed)        1.625    -0.871    pixel
+    SLICE_X0Y50          FDPE                                         r  startup_reg[2]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X0Y51          FDPE (Prop_fdpe_C_Q)         0.419    -0.452 f  startup_reg[2]/Q
-                         net (fo=175, routed)         5.748     5.295    timing/startup_reg[2][0]
-    SLICE_X46Y28         FDCE                                         f  timing/pixel_y_reg[8]_rep__1/CLR
+    SLICE_X0Y50          FDPE (Prop_fdpe_C_Q)         0.419    -0.452 f  startup_reg[2]/Q
+                         net (fo=175, routed)         7.580     7.127    timing/startup_reg[2][0]
+    SLICE_X57Y24         FDCE                                         f  timing/pixel_x_reg[4]_rep/CLR
   -------------------------------------------------------------------    -------------------
 
                          (clock slow_raw rise edge)
@@ -526,16 +526,16 @@ Slack (MET) :             33.065ns  (required time - arrival time)
                                                      -7.208    35.342 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           1.587    36.929    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    37.020 r  clocks/b1/O
-                         net (fo=1210, routed)        1.439    38.460    timing/pixel
-    SLICE_X46Y28         FDCE                                         r  timing/pixel_y_reg[8]_rep__1/C
+                         net (fo=1211, routed)        1.439    38.460    timing/pixel
+    SLICE_X57Y24         FDCE                                         r  timing/pixel_x_reg[4]_rep/C
                          clock pessimism              0.483    38.943
                          clock uncertainty           -0.091    38.852
-    SLICE_X46Y28         FDCE (Recov_fdce_C_CLR)     -0.491    38.361    timing/pixel_y_reg[8]_rep__1
+    SLICE_X57Y24         FDCE (Recov_fdce_C_CLR)     -0.577    38.275    timing/pixel_x_reg[4]_rep
   -------------------------------------------------------------------
-                         required time                         38.361
-                         arrival time                          -5.295
+                         required time                         38.275
+                         arrival time                          -7.127
   -------------------------------------------------------------------
-                         slack                                 33.065
+                         slack                                 31.147
 
 
 
@@ -543,18 +543,18 @@ Slack (MET) :             33.065ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.345ns  (arrival time - required time)
+Slack (MET) :             0.332ns  (arrival time - required time)
   Source:                 startup_reg[2]/C
                             (rising edge-triggered cell FDPE clocked by slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
-  Destination:            timing/pixel_y_reg[2]_rep__2/CLR
+  Destination:            timing/pixel_y_reg[2]_rep__1/CLR
                             (removal check against rising-edge clock slow_raw  {rise@0.000ns fall@20.000ns period=40.000ns})
   Path Group:             **async_default**
   Path Type:              Removal (Min at Fast Process Corner)
   Requirement:            0.000ns  (slow_raw rise@0.000ns - slow_raw rise@0.000ns)
-  Data Path Delay:        0.472ns  (logic 0.128ns (27.101%)  route 0.344ns (72.899%))
+  Data Path Delay:        0.462ns  (logic 0.128ns (27.729%)  route 0.334ns (72.271%))
   Logic Levels:           0
-  Clock Path Skew:        0.247ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    -0.846ns
+  Clock Path Skew:        0.275ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.818ns
     Source Clock Delay      (SCD):    -0.585ns
     Clock Pessimism Removal (CPR):    -0.507ns
 
@@ -570,12 +570,12 @@ Slack (MET) :             0.345ns  (arrival time - required time)
                                                      -2.359    -1.692 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           0.489    -1.203    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026    -1.177 r  clocks/b1/O
-                         net (fo=1210, routed)        0.592    -0.585    pixel
-    SLICE_X0Y51          FDPE                                         r  startup_reg[2]/C
+                         net (fo=1211, routed)        0.592    -0.585    pixel
+    SLICE_X0Y50          FDPE                                         r  startup_reg[2]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X0Y51          FDPE (Prop_fdpe_C_Q)         0.128    -0.457 f  startup_reg[2]/Q
-                         net (fo=175, routed)         0.344    -0.113    timing/startup_reg[2][0]
-    SLICE_X8Y49          FDCE                                         f  timing/pixel_y_reg[2]_rep__2/CLR
+    SLICE_X0Y50          FDPE (Prop_fdpe_C_Q)         0.128    -0.457 f  startup_reg[2]/Q
+                         net (fo=175, routed)         0.334    -0.124    timing/startup_reg[2][0]
+    SLICE_X4Y48          FDCE                                         f  timing/pixel_y_reg[2]_rep__1/CLR
   -------------------------------------------------------------------    -------------------
 
                          (clock slow_raw rise edge)
@@ -588,15 +588,15 @@ Slack (MET) :             0.345ns  (arrival time - required time)
                                                      -3.141    -2.247 r  clocks/mmcm/CLKOUT0
                          net (fo=1, routed)           0.534    -1.713    clocks/slow_raw
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029    -1.684 r  clocks/b1/O
-                         net (fo=1210, routed)        0.839    -0.846    timing/pixel
-    SLICE_X8Y49          FDCE                                         r  timing/pixel_y_reg[2]_rep__2/C
-                         clock pessimism              0.507    -0.338
-    SLICE_X8Y49          FDCE (Remov_fdce_C_CLR)     -0.120    -0.458    timing/pixel_y_reg[2]_rep__2
+                         net (fo=1211, routed)        0.867    -0.818    timing/pixel
+    SLICE_X4Y48          FDCE                                         r  timing/pixel_y_reg[2]_rep__1/C
+                         clock pessimism              0.507    -0.310
+    SLICE_X4Y48          FDCE (Remov_fdce_C_CLR)     -0.145    -0.455    timing/pixel_y_reg[2]_rep__1
   -------------------------------------------------------------------
-                         required time                          0.458
-                         arrival time                          -0.113
+                         required time                          0.455
+                         arrival time                          -0.124
   -------------------------------------------------------------------
-                         slack                                  0.345
+                         slack                                  0.332
 
 
 

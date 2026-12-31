@@ -129,8 +129,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire [9:0] nx=horizontal ? (action[1] ? xx+1'b1 : xx-1'b1) : xx;
     wire [8:0] ny=horizontal ? yy : (!setup_actor && dy<0 ? yy-1'b1 : yy+1'b1);
     wire [9:0] nfoot={1'b0,ny}+10'd16;
-    wire slab_rect=rect(nx,ny,16,16,SLAB_L,SLAB_T,SLAB_R,SLAB_B);
-    wire wall=(rock(nx,ny,16,16) && !slab_rect) ||
+    wire wall=rock(nx,ny,16,16) ||
               rect(nx,ny,16,16,ELEV_X,elev_y,ELEV_X+ELEV_W,elev_y+ELEV_H) ||
               (gate_yellow_closed && rect(nx,ny,16,16,YEL_L,YEL_T,YEL_R,YEL_B)) ||
               (gate_green_closed && rect(nx,ny,16,16,GRN_L,GRN_T,GRN_R,GRN_B));
@@ -144,19 +143,25 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
               !rect(xx,yy,16,16,ox,oy,ox+16,oy+16);
     wire crate=rect(nx,ny,16,16,box_x,box_y,box_x+BOX_W,box_y+BOX_H);
     wire crate_top=(nfoot=={1'b0,box_y}) && (nx<box_x+BOX_W) && (nx+16>box_x);
-    // Ramps behave as thin one-way bands: the probe column is the body centre.
-    // They only catch a body standing on or falling onto the surface, so a
-    // jump under a slope is free instead of bumping an invisible ceiling.
-    wire [9:0] rtop=surf_y(nx+10'd8,tilt_mag,tilt_neg);
+    // Ramps and the seesaw plank are solid thin bands: the probe column is
+    // the body centre and the band spans [rtop, rtop+rthick) with the drawn
+    // thickness. Bodies rest on top and bump their heads from below; a body
+    // already inside a band (for example where a tilting plank sweeps past a
+    // standing body) is never trapped.
+    wire [9:0] rcol=nx+10'd8;
+    wire [9:0] rtop=surf_y(rcol,tilt_mag,tilt_neg);
+    wire [4:0] rthick=(rcol>=10'd160 && rcol<=10'd352) ? 5'd8 :
+                      (rcol>=10'd382 && rcol<=10'd406) ? 5'd13 : 5'd8;
     wire ramp_support=rtop!=0 && nfoot>=rtop && nfoot<=rtop+4;
     wire ramp_step=rtop!=0 && nfoot>rtop && (nfoot-rtop)<=6'd5;
     wire ramp_land=rtop!=0 && nfoot>rtop && yy+16<=rtop;
-    // The ledge slab is a one-way platform: bodies jump up through it from
-    // the middle floor and land on its top, like the thin ramps.
-    wire slab_x=(nx+16>SLAB_L) && (nx<SLAB_R);
-    wire slab_support=slab_x && nfoot>SLAB_T && nfoot<=SLAB_T+8;
-    wire slab_land=slab_x && nfoot>SLAB_T && yy+16<=SLAB_T;
-    wire supported=wall || crate || crate_top || ramp_support || slab_support ||
+    // Body rows [y, y+16) against the band at the probe column.
+    wire band_n=(rtop!=0) && ({1'b0,yy}<rtop+{5'b0,rthick}) &&
+                ({1'b0,yy}+10'd16>rtop);
+    wire band_y=(rtop!=0) && ({1'b0,ny}<rtop+{5'b0,rthick}) &&
+                ({1'b0,ny}+10'd16>rtop);
+    wire ramp_block=band_y && !band_n;
+    wire supported=wall || crate || crate_top || ramp_support ||
                    (body && oy==yy+16 && grounded[!id] && vy[!id]==0);
     // A grounded body walking down a slope snaps to the plank below it.
     wire ramp_snap=!supported && grounded[id] && vy[id]>=0 && rtop!=0 &&
@@ -352,12 +357,9 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                             if(ramp_step) y[id]<=rtop-10'd16;
                         end
                     end else if(!horizontal && dy!=0) begin
-                        if(wall || body || crate || ramp_land || slab_land) begin
+                        if(wall || body || crate || ramp_land || ramp_block) begin
                             if(ramp_land) begin
                                 y[id]<=rtop-10'd16;
-                                grounded[id]<=1;
-                            end else if(slab_land) begin
-                                y[id]<=SLAB_T-10'd16;
                                 grounded[id]<=1;
                             end else grounded[id]<=dy>0 && (!body || (grounded[!id] && vy[!id]==0));
                             dy<=0; vy[id]<=0; frac[id]<=0;
