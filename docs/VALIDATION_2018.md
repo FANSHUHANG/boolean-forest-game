@@ -1,6 +1,6 @@
 # Vivado 2018.2 发布验证记录
 
-> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `956df6d995c2ab067a1ab5b3d16df2efe7dc835e4cd31d9cf45e8947f02baae0`（第一关斜板、跷跷板木板、水盆岸坡与踏板改为双向实体判定后重建），时序 WNS `0.829 ns`、WHS `0.079 ns`，DRC 与方法学均 0 违规。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
+> 2026-12-31 合并版：当前团队主线（`FANSHUHANG/boolean-forest-game`）同时包含第一关森林场景 `forest` 与第 2 关平台/180 秒倒计时修复。当前 bit SHA-256 为 `16669e59efe6994917d2fbaaae2f3e0da413e3934f90122ea2cbcb351ad24628`（第一关删除起始黄门、跷跷板改为定长 192 px 刚体并修复板下穿入 bug、红宝石 3 增加隐藏三次强化跳、水池池底/护栏/左坡适配后重建），时序 WNS `5.274 ns`、WHS `0.074 ns`，DRC 与方法学均 0 违规（29 条 DPIP-1、7 条 DPIR-1 警告）。九组回归中八组通过；`tb_level2` 已越过旧毒液跳跃段，仍在 `crate shelf` 断言处失败（第 2551 帧）。
 
 验证工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618，器件 `xc7s50csga324-1`，顶层 `boolean_top`。
 
@@ -8,7 +8,7 @@
 
 本轮将第一关重做后的 `forest` 场景接入 2026-12-31 的新主线（含第 2 关右侧低台阶、180 秒倒计时与四位七段数码管 `分.秒` 显示修复、BTN1 `level_back` 导航），并在合并后的 RTL 上重跑九组回归、重新综合实现生成 bit。
 
-- 第一关 `forest`：地图、机关与画面按设计参考图及上板试玩反馈实现，菜单第一关槽位由 `game_scene` 交给它；旧第一关 RTL 保留在 `game.v`，`tb_game` 继续覆盖。玩法、坐标与边界见 [第一关文档](LEVEL1.md)。
+- 第一关 `forest`：地图、机关与画面按设计参考图及上板试玩反馈实现，菜单第一关槽位由 `game_scene` 交给它；旧第一关 RTL 保留在 `game.v`，`tb_game` 继续覆盖。本版改动：删除起始黄门（起始台开放）；跷跷板改为定长 192 px 刚体（端点 (176,350)/(336,456)、水平跨度随倾角缩小），木板横向挡住钻入板下的身体，且板下有人时停止下摆与搬运，修复小人掉进跷跷板内部的问题；红方拿到右下红宝石（宝石 3）后获得 3 次强化跳（抬升约 96 px，可跳上中层台阶，隐藏彩蛋、外观不变）；水盆池底延长到砖柱并加厚，左侧加木护栏，左岸斜板只画到池沿。玩法、坐标与边界见 [第一关文档](LEVEL1.md)。
 - 第二关：保留上游的右侧低台阶修正与 180 秒倒计时；七段数码管仅在第二关激活时切到 `分.秒` 模式，第一关仍显示两位秒数。`game_scene` 的 `seconds` 位宽扩到 8 位并引出 `level2_active`。
 - 第三关与菜单：保留神庙外观统一、48×48 放大、升降平台与 BTN0/BTN1 导航逻辑。
 - 合并时仅做必要的接口与测试适配：`rtl/level2.v` 的 `game_scene` 同时保留 `level2_active`/8 位计时与 `forest` 槽位；`sim/tb_level1.sv` 与上游新增的 `sim/tb_navigation.sv` 同步 12 端口实例化。本关未修改第二关物理或断言。
@@ -18,7 +18,7 @@
 | 测试台 | 结果 | 本次范围 |
 | --- | --- | --- |
 | tb_game | PASS | 原第一关与第三关按键合作路线，含放大、按钮、上层平台、升降机关 |
-| tb_level1 | PASS | 森林第一关按键路线（1765 帧、剩 61 秒、gems=64）、实体碰撞（板底挡跳、踏板侧跳、斜板尾端跳上斜面）与机关/液体/宝石/双门/水梯/暂停/90 秒超时断言 |
+| tb_level1 | PASS | 森林第一关按键路线（1749 帧、剩 61 秒、gems=68）、定长木板与防掉入、水池护栏/池底、隐藏强化跳、实体碰撞与机关/液体/宝石/双门/水梯/暂停/90 秒超时断言 |
 | tb_level2 | FAIL | 已越过毒液跳跃段，在 `crate shelf` 断言第 2551 帧失败，后续段未执行 |
 | tb_resize | PASS | 48×48 放大上限、按钮按压门控、暂停与继续、角色支撑和固定种子随机输入 |
 | tb_visual | PASS | 第三关角色映射、按钮、橙青门墙、石砖平台层次及升降轨道像素检查 |
@@ -27,7 +27,7 @@
 | tb_static_level | PASS | 一帧 800×525 回绕与有效视频区域 |
 | tb_navigation | PASS | BTN0 重开当前关卡，BTN1 返回关卡选择界面 |
 
-`tb_level1` 输出 `FOREST_ROUTE_PASS frames=1765 remaining=61 gems=64`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`。路线纯用 PS/2 串行按键与按钮驱动，没有坐标注入。
+`tb_level1` 输出 `FOREST_ROUTE_PASS frames=1749 remaining=61 gems=68`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`。路线纯用 PS/2 串行按键与按钮驱动，没有坐标注入。
 
 `tb_level2` 当前输出：`Fatal: crate shelf frame=2551 A=524,152 B=404,121 lifts=280,217 state=2 crate=362,128`。该失败属于第二关既有未决问题，第一关并线未改动其物理、地图或该断言；`tb_level2` 中检查第一关菜单入口的三行断言已随第一关重写改为检查 `forest` 启动与重开。测试在此中止，第二关后续机关与超时段没有本次通过证据。
 
@@ -48,17 +48,17 @@ vivado.bat -mode batch -notrace -nojournal -source scripts/run_sim_2018.tcl -tcl
 
 | 项目 | 结果 |
 | --- | --- |
-| 已约束路径 WNS / WHS | 0.829 ns / 0.079 ns（2803 个端点） |
+| 已约束路径 WNS / WHS | 5.274 ns / 0.074 ns（2749 个端点） |
 | TNS / THS | 0 / 0 |
 | WPWS / TPWS | 3.000 ns / 0 |
-| 时序端点 | 2803（WPWS 1227） |
+| 时序端点 | 2749（WPWS 1211） |
 | 布线错误 | 0 |
-| DRC / 方法学违规 | 0 错误（36 条 DPIP-1、11 条方法学警告：7 条 DPIR-1 + 4 条 SYNTH-13） |
-| LUT / 寄存器 | 14479 / 1175 |
-| BRAM / DSP | 0 / 25 |
+| DRC / 方法学违规 | 0 错误（29 条 DPIP-1 警告、7 条方法学警告均为 DPIR-1） |
+| LUT / 寄存器 | 14653 / 1159 |
+| BRAM / DSP | 0 / 17 |
 | BUFG / MMCM | 3 / 1 |
 | bit 大小 | 2192119 字节 |
-| bit SHA-256 | `956df6d995c2ab067a1ab5b3d16df2efe7dc835e4cd31d9cf45e8947f02baae0` |
+| bit SHA-256 | `16669e59efe6994917d2fbaaae2f3e0da413e3934f90122ea2cbcb351ad24628` |
 
 随附 [bit](../outputs/boolean_top_2018.bit)、[校验文件](../outputs/boolean_top_2018.bit.sha256)、[构建清单](validation/build_manifest.json)、[时序](validation/timing_summary_2018.rpt)、[DRC](validation/drc_2018.rpt)、[资源](validation/utilization_2018.rpt)、[布线](validation/route_status_2018.rpt)与[方法学报告](validation/methodology_2018.rpt)。
 

@@ -19,8 +19,9 @@ module tb_level1;
     integer frames=0;
     reg routing=0;
     task check(input logic ok, input string msg);
-        if(ok!==1'b1) $fatal(1,"%s frame=%0d A=%0d,%0d B=%0d,%0d box=%0d,%0d tilt=%0d,%0d state=%0d",
-            msg,frames,ax,ay,bx,by,d.l1.box_x,d.l1.box_y,d.l1.tilt_mag,d.l1.tilt_neg,st);
+        if(ok!==1'b1) $fatal(1,"%s frame=%0d A=%0d,%0d B=%0d,%0d box=%0d,%0d tilt=%0d,%0d state=%0d vy=%0d dy=%0d boost=%0d",
+            msg,frames,ax,ay,bx,by,d.l1.box_x,d.l1.box_y,d.l1.tilt_mag,d.l1.tilt_neg,st,
+            d.l1.vy[0],d.l1.dy,d.l1.boost);
     endtask
     task send(input [7:0] c);
         reg [10:0] bits;
@@ -116,22 +117,23 @@ module tb_level1;
     initial begin
         repeat(5) @(negedge clk); reset=0;
         press(512); check(d.active && d.one && st==1,"select level one");
-        // Start gate: open while both stand on the ledge, closed once both leave.
-        check(!d.l1.gate_yellow_closed && d.l1.gate_green_closed,"start gates");
-        peek(10'd126,10'd62); check(pv!=24'hf4cf3a,"start gate drawn open");
+        // The start gate is gone: nothing is drawn or blocked on the start
+        // ledge, only the middle pillar gate remains.
+        check(d.l1.gate_green_closed,"pillar gate closed at start");
+        peek(10'd126,10'd62); check(pv!=24'hf4cf3a && pv!=24'hdcdcd2,"no start gate drawn");
         peek(10'd300,10'd200); check(pv==24'h57c834,"pillar gate drawn closed");
+        peek(10'd447,10'd336); check(pv==24'he8d29b,"pool left railing drawn");
+        peek(10'd446,10'd345); check(pv==24'ha98f5c,"pool railing post");
         capture("level1.hex");
         routing=1;
         // Both hop off the start ledge onto the middle floor.
         runf(2,1); check(st==2,"play");
         walk(0,150); runf(0,45);
         check(ay==208 && ax==150,"red lands");
-        check(!d.l1.gate_yellow_closed,"start gate stays open while blue lingers");
         walk(0,270); check(ay==208 && ax==270,"red parks before the gate");
         walk(1,152); runf(0,45);
         check(by==208 && bx==152,"blue lands");
-        check(d.l1.gate_yellow_closed && d.l1.gate_green_closed,"start gate closes behind both");
-        peek(10'd126,10'd62); check(pv==24'hf4cf3a,"start gate drawn closed");
+        check(d.l1.gate_green_closed,"pillar gate still closed behind both");
         check(!d.l1.yellow_pad,"a single body weighs one");
         // Blue crosses the crate to reach its left side.
         walk(1,84); check(by==208 && bx==84,"blue at crate side");
@@ -141,7 +143,7 @@ module tb_level1;
         walk(1,42); check(bx==42,"blue behind crate");
         runf(16,56);
         check(by==208 && bx==154 && d.l1.box_x==170 && d.l1.box_y==176,"crate on plate");
-        check(d.l1.yellow_pad && !d.l1.gate_green_closed && d.l1.gate_yellow_closed,"plate opens pillar gate");
+        check(d.l1.yellow_pad && !d.l1.gate_green_closed,"plate opens pillar gate");
         peek(10'd300,10'd200); check(pv!=24'h57c834,"pillar gate drawn open");
         capture("level1_plate.hex");
         // Red passes the opened pillar gate.
@@ -178,18 +180,18 @@ module tb_level1;
         // Red climbs off the crate, pushes it onto the seesaw right end.
         walk(0,432); runf(0,70);
         check(ax==432 && ay==440,"red right of crate");
-        runf(1,34);
-        check(ax==364 && ay==440 && d.l1.box_x==340 && d.l1.box_y==408,"crate on seesaw");
-        check(d.l1.box_on_board && d.l1.box_right && d.l1.tilt_mag==53 && d.l1.tilt_neg==0,"crate rests on right end");
+        runf(1,42);
+        check(ax==348 && ay==440 && d.l1.box_on_board && d.l1.box_right,"crate on seesaw");
+        check(d.l1.tilt_mag==53 && d.l1.tilt_neg==0,"crate rests on right end");
         // Red jumps over the crate onto the plank and walks to the raised tip.
         runf(5,50); runf(0,10);
-        check(ax==282 && ay==405,"red on plank");
-        walk(0,152);
-        check(ax==152 && ay==334,"red at plank tip");
+        check(ax==266 && ay==399, "red on plank");
+        walk(0,168);
+        check(ax==168 && ay==334,"red at plank tip");
         check(d.l1.tilt_mag==53 && d.l1.tilt_neg==0,"crate counterweights the plank");
         // Red leaps the pillar to the exit ledge and walks to his door.
         runf(5,48); runf(0,6);
-        check(ax==56 && ay==357,"red on exit ledge");
+        check(ax==72 && ay==357,"red on exit ledge");
         walk(0,34);
         check(ax==34 && ay==357 && d.l1.red_ok && !d.l1.blue_ok,"red at door");
         // Blue drops through the hatch, follows over the plank and reaches the blue door.
@@ -200,11 +202,11 @@ module tb_level1;
         check(bx==408 && by==440,"blue on bottom floor");
         walk(1,364); check(bx==364 && by==440,"blue at plank foot");
         runf(40,50); runf(0,10);
-        check(bx==282 && by==405,"blue on plank");
-        walk(1,152);
-        check(bx==152 && by==334,"blue at plank tip");
+        check(bx==266 && by==399,"blue on plank");
+        walk(1,168);
+        check(bx==168 && by==334,"blue at plank tip");
         runf(40,48); runf(0,6);
-        check(bx==62 && by==357 && d.l1.blue_ok && d.l1.red_ok && st==4,"both doors win");
+        check(bx==78 && by==357 && d.l1.blue_ok && d.l1.red_ok && st==4,"both doors win");
         routing=0;
         capture("level1_win.hex");
         peek(10'd40,10'd340); check(pv!=24'hff6638,"open door drawn empty");
@@ -213,21 +215,21 @@ module tb_level1;
         // Deposits below isolate faults and rare edge cases. No route deposits.
         press(512); check(d.active && d.one && st==1,"level one again");
         runf(2,1); check(st==2,"play");
-        // Start gate reopens when a respawn puts someone back on the ledge.
+        // The start ledge is open: red walks straight past the old gate post.
         place_pair(80,96,300,208); runf(0,1);
-        check(!d.l1.gate_yellow_closed,"start gate reopens on the ledge");
-        peek(10'd126,10'd62); check(pv!=24'hf4cf3a,"reopened gate drawn empty");
+        check(!d.l1.rock(120,60,16,16),"start ledge has no gate body");
+        runf(2,30); check(ax==140 && ay==96,"red walks freely along the start ledge");
         place_pair(250,208,300,208); runf(0,1);
         // Plate weight: two bodies weigh two, the crate weighs three.
         place_pair(164,208,176,208); runf(0,1);
-        check(!d.l1.yellow_pad && d.l1.gate_green_closed && d.l1.gate_yellow_closed,"two bodies");
+        check(!d.l1.yellow_pad && d.l1.gate_green_closed,"two bodies");
         d.l1.box_x=165; d.l1.box_y=176; runf(0,1);
-        check(d.l1.yellow_pad && !d.l1.gate_green_closed && d.l1.gate_yellow_closed,"crate plus bodies");
+        check(d.l1.yellow_pad && !d.l1.gate_green_closed,"crate plus bodies");
         place_pair(40,208,250,208); runf(0,1);
         check(d.l1.yellow_pad && !d.l1.gate_green_closed,"crate alone holds");
         d.l1.box_x=58; d.l1.box_y=176;
         place_pair(200,208,326,76); runf(0,1);
-        check(!d.l1.yellow_pad && d.l1.green_pad && !d.l1.gate_green_closed && !d.l1.gate_yellow_closed,"green plate holds");
+        check(!d.l1.yellow_pad && d.l1.green_pad && !d.l1.gate_green_closed,"green plate holds");
         // Crate stays reachable at the left wall and can be pushed back.
         place_pair(300,208,200,208); d.l1.box_x=32; d.l1.box_y=176; runf(0,1);
         check(d.l1.box_x==32 && d.l1.box_y==176,"crate at wall");
@@ -266,11 +268,13 @@ module tb_level1;
         place_pair(432,440,250,208); runf(0,2);
         runf(4,26); runf(0,40);
         check(ax==432 && ay==440 && d.l1.grounded[0],"bank underside blocks jump from below");
-        place_pair(296,440,250,208); runf(0,2);
+        place_pair(288,440,250,208); runf(0,2);
         runf(4,26); runf(0,40);
-        check(ax==296 && ay==440 && d.l1.grounded[0],"seesaw plank underside blocks jump from below");
+        check(ax==288 && ay==440 && d.l1.grounded[0],"seesaw plank underside blocks jump from below");
+        // The basin slab now runs from the bank ramp to the shaft column.
+        check(d.l1.rock(522,360,1,1) && d.l1.rock(520,370,1,1) && !d.l1.rock(522,340,1,1),"basin slab joins the column");
         // Seesaw: a single body tilts it left and dumps onto the floor below the doors.
-        place_pair(200,208,152,334); runf(0,60);
+        place_pair(200,208,168,334); runf(0,60);
         check(d.l1.tilt_neg==1 && d.l1.tilt_mag==53,"light side cannot hold");
         check(by==440,"red dumped to the bottom floor");
         check(!d.l1.red_ok && !d.l1.blue_ok,"not at doors");
@@ -280,21 +284,32 @@ module tb_level1;
         check(d.l1.tilt_neg==0 && d.l1.tilt_mag==53,"empty plank rests right-down");
         // Seesaw: crate (3) beats two bodies (2) on the other end.
         // Crate rides the plank and tilts it when alone on the left.
-        place_pair(250,208,300,208); d.l1.box_x=340; d.l1.box_y=408;
-        place_pair(250,208,152,334); d.l1.box_x=340; d.l1.box_y=408;
+        place_pair(250,208,168,334); d.l1.box_x=324; d.l1.box_y=408;
         runf(0,40);
         check(d.l1.tilt_neg==0 && d.l1.tilt_mag==53,"crate outweighs a body");
-        place_pair(152,334,184,347); d.l1.box_x=340; d.l1.box_y=408; runf(0,40);
+        place_pair(168,334,184,344); d.l1.box_x=324; d.l1.box_y=408; runf(0,40);
         check(d.l1.tilt_neg==0 && d.l1.tilt_mag==53 && d.l1.a_left && d.l1.b_left,"crate outweighs both bodies");
-        place_pair(250,208,300,208); d.l1.box_x=200; d.l1.box_y=331; runf(0,60);
+        place_pair(250,208,300,208); d.l1.box_x=200; d.l1.box_y=326; runf(0,60);
         check(d.l1.box_on_board && d.l1.box_left && d.l1.tilt_neg==1 && d.l1.tilt_mag==53,"crate rides plank");
-        check(d.l1.box_x==200 && d.l1.box_y==379,"crate carried by plank");
+        check(d.l1.box_x==200 && d.l1.box_y==384,"crate carried by plank");
         d.l1.box_x=58; d.l1.box_y=176; place_pair(250,208,300,208); runf(0,80);
         check(d.l1.tilt_neg==0 && d.l1.tilt_mag==53,"plank returns after crate leaves");
+        // Rigid plank: one fixed 192 px length, horizontal span shrinks with tilt.
+        check(d.l1.seesaw_y(176,7'd53,1'b0)==350 && d.l1.seesaw_y(336,7'd53,1'b0)==456 &&
+              d.l1.seesaw_y(175,7'd53,1'b0)==0 && d.l1.seesaw_y(337,7'd53,1'b0)==0,"plank tips at full tilt");
+        check(d.l1.seesaw_y(176,7'd53,1'b1)==456 && d.l1.seesaw_y(336,7'd53,1'b1)==350,"plank flips");
+        check(d.l1.seesaw_y(160,7'd0,1'b0)==403 && d.l1.seesaw_y(352,7'd0,1'b0)==403,"plank flat span");
+        // Nobody can walk or be swept into the low wedge under the plank.
+        place_pair(280,440,300,208); runf(0,2);
+        runf(2,20);
+        check(ax==292 && ay==440,"plank wedge stops a body walking under it");
+        place_pair(320,440,300,208); runf(0,2);
+        d.l1.tilt_mag=7'd53; d.l1.tilt_neg=1'b1; runf(0,60);
+        check(d.l1.tilt_mag==7'd36 && d.l1.tilt_neg==1'b0,"body under the plank props it up");
+        check(ay==440 && d.l1.seesaw_y(ax+8,d.l1.tilt_mag,d.l1.tilt_neg)<=10'd432,"body stays outside the plank");
         // Liquid affinity and respawn.
         place_pair(470,340,300,208); runf(0,1);
         check(st==3 && ax==80 && ay==96,"red in water");
-        check(!d.l1.gate_yellow_closed,"respawn reopens start gate");
         runf(0,29); check(st==3,"death delay");
         runf(0,1); check(st==2,"respawn");
         place_pair(300,208,470,340); runf(0,2);
@@ -308,15 +323,34 @@ module tb_level1;
         place_pair(300,208,540,440); runf(0,1);
         check(st==3 && bx==38,"blue in floor lava");
         runf(0,30);
-        // Gem affinity.
+        // Gem affinity. (Bit 2 was picked up at the plank tip above.)
         place_pair(250,208,300,208); runf(0,34);
         place_pair(323,53,300,300); runf(0,1);
-        check(d.l1.gems==1,"red gem");
+        check(d.l1.gems==5,$sformatf("red gem gems=%0d",d.l1.gems));
         place_pair(250,208,323,53); runf(0,1);
-        check(d.l1.gems==1,"blue ignores red gem");
+        check(d.l1.gems==5,"blue ignores red gem");
         place_pair(323,53,250,208); runf(0,1);
         place_pair(250,208,589,53); runf(0,1);
-        check(d.l1.gems==17,"blue gem");
+        check(d.l1.gems==21,"blue gem");
+        // Hidden boost gem: only red gem 3 (beside the basin column) arms
+        // three charged fire jumps; the gem art itself does not change, and a
+        // normal jump cannot climb the middle step (top y=372).
+        place_pair(536,356,300,208); runf(0,2);
+        check(!d.l1.gems[3] && d.l1.boost==0,"no boost before the hidden gem");
+        runf(4,1); runf(0,10);
+        check(d.l1.gems[3] && d.l1.boost==3,"hidden red gem arms three charged jumps");
+        d.l1.boost=0; place_pair(560,440,300,208); runf(0,2);
+        runf(4,1); runf(0,48);
+        check(ax==560 && ay==440 && d.l1.grounded[0],"normal jump cannot climb the middle step");
+        d.l1.boost=3; place_pair(560,440,300,208); runf(0,2);
+        runf(4,1); runf(0,12); runf(1,8); runf(0,24);
+        check(ax==544 && ay==356 && d.l1.grounded[0] && d.l1.boost==2,"charged jump climbs the middle step");
+        runf(4,1); runf(0,58);
+        check(d.l1.boost==1 && ax==544 && ay==356,"second charge spent");
+        runf(4,1); runf(0,58);
+        check(d.l1.boost==0 && ax==544 && ay==356,"third charge spent");
+        runf(4,1); runf(0,50);
+        check(d.l1.boost==0 && ax==544 && ay==356,"normal jump again after the charges");
         // Doors need the right colour centre.
         place_pair(70,357,30,357); runf(0,1);
         check(st==2 && !d.l1.red_ok && !d.l1.blue_ok,"swapped doors");

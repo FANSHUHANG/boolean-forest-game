@@ -2,3 +2,4 @@ Vivado Simulator 2018.2
 Time resolution is 1 ps
 VISUAL_REGRESSION_PASS
 $finish called at time : 610322 ns : File "<repository>/sim/tb_visual.sv" Line 101
+

@@ -2,7 +2,7 @@
 module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] by,
     input [1:0] face,ma,mb,input [5:0] anim,input [9:0] box_x,input [8:0] box_y,
     input [8:0] elev_y,input [6:0] tilt_mag,input tilt_neg,
-    input gate_yellow_closed,gate_green_closed,
+    input gate_green_closed,
     input yellow_pad,green_pad,input elev_up,input red_ok,blue_ok,input [7:0] gems,
     input [6:0] seconds,input [2:0] state,output reg [23:0] rgb);
     `include "level1_map.vh"
@@ -20,8 +20,10 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire [9:0] leaf_x=vine+(leaf_h[3] ? 1 : 0);
     wire [4:0] block_u=x[4:0]^{y[3],4'b0};
     // The centre ramp is sampled at the same body-centre column as physics.
+    // The basin bank stops at the water slab's left face (x=446) so the plank
+    // butts against the slab instead of painting across it.
     wire [9:0] rtop=(x>=10'd374 && x<=10'd398) ? ramp_y(x+10'd8) :
-                     (x>=10'd416) ? ramp_y(x) : 10'd0;
+                     (x>=10'd416 && x<10'd446) ? ramp_y(x) : 10'd0;
     wire [9:0] sboard=(x>=10'd160 && x<=10'd352) ? seesaw_y(x,tilt_mag,tilt_neg) : 10'd0;
     wire [9:0] ry_s=sboard!=10'd0 ? sboard : rtop;
     wire ry_on=sboard!=10'd0 || rtop!=10'd0;
@@ -153,6 +155,13 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
             rgb=y<FLOW_Y+2 ? 24'h9cffff : y<FLOW_Y+8 ? 24'h12c8ff : 24'h1464b1;
             if(wave==3 && y==FLOW_Y-2) rgb=24'h9cffff;
         end
+        // Railing on the exposed left lip of the basin slab (x 446..452).
+        if(y>=10'd336 && y<FLOW_B) begin
+            if(x>=10'd446 && x<10'd452 && y<10'd340)
+                rgb=y<10'd337 ? 24'he8d29b : y<10'd339 ? 24'hb0955f : 24'h59472c;
+            else if(x==10'd446 || x==10'd447 || x==10'd450 || x==10'd451)
+                rgb=(x==10'd447 || x==10'd451) ? 24'h5a4830 : 24'ha98f5c;
+        end
         // The two exits draw their coloured leaf only while closed. When
         // both actors reach them the doorway is left completely empty.
         if(in_door && state!=WIN) begin
@@ -167,12 +176,6 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
             if(dy_door>=54 && dy_door<=55 && dist_x<=6) rgb=accent;
         end
         // Gates: the coloured leaf shows when closed; open leaves a doorway.
-        if(gate_yellow_closed && x>=YEL_L && x<YEL_R && y>=YEL_T-4 && y<YEL_B) begin
-            rgb=24'hdcdcd2;
-            if(x<YEL_L+2 || x>=YEL_R-2 || y<YEL_T-2) rgb=24'h8b8b80;
-            if(x>=YEL_L+4 && x<YEL_R-4 && y>=YEL_T+2 && y<YEL_B-4) rgb=24'hf4cf3a;
-            if(x>=YEL_L+4 && x<YEL_L+5 && y>=YEL_T+2 && y<YEL_B-4) rgb=24'hc9a51f;
-        end
         if(gate_green_closed && x>=GRN_L && x<GRN_R && y>=GRN_T-2 && y<GRN_B) begin
             rgb=24'hdcdcd2;
             if(x<GRN_L+1 || x>=GRN_R-1 || y<GRN_T) rgb=24'h8b8b80;

@@ -17,14 +17,17 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     reg [8:0] box_y, elev_y;
     reg elev_up, lever_fired;
     reg [7:0] gems;
+    reg [1:0] boost;
     reg [5:0] anim;
     reg [4:0] freeze;
     reg [24:0] elapsed;
     reg [1:0] pending, prev;
     reg pause_request;
-    // Real seesaw: a rigid plank pivoting at x=256. tilt_mag 0..53 is the
-    // end offset in pixels, tilt_neg=1 lowers the left end. At rest it leans
-    // on the right ground stop (mag 53, neg 0), matching the reference art.
+    // Real seesaw: a rigid 192 px plank pivoting at (256,403). tilt_mag 0..53
+    // is the end drop in pixels, tilt_neg=1 lowers the left end; the plank's
+    // horizontal span shrinks as it swings so the board never changes length.
+    // At rest it leans on the right ground stop (mag 53, neg 0), matching the
+    // reference art.
     reg [6:0] tilt_mag;
     reg tilt_neg;
     wire [1:0] jump={keys[5],keys[2]};
@@ -35,7 +38,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire [9:0] afoot={1'b0,ay}+10'd16, bfoot={1'b0,by}+10'd16;
 
     // Vertical surface shared by both actors: the moving plank inside its
-    // span and the fixed ramps elsewhere.
+    // span and the fixed ramps elsewhere. The plank returns 0 off its span.
     function [9:0] surf_y;
         input [9:0] xx;
         input [6:0] mag;
@@ -56,10 +59,8 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire pad_g_a=afoot==L2Y && ax<PADG_R && ax+16>PADG_L;
     wire pad_g_b=bfoot==L2Y && bx<PADG_R && bx+16>PADG_L;
     wire green_pad=pad_g_a || pad_g_b;
-    // The start gate is open while anyone is still on the start ledge; it
-    // closes once both actors have left the ledge, and reopens if a respawn
-    // puts someone back inside. The yellow plate only feeds the pillar gate.
-    wire gate_yellow_closed=(afoot>10'd128) && (bfoot>10'd128);
+    // The middle pillar gate opens from the yellow weight plate or the green
+    // plate on the upper ledge; there is no gate on the start ledge any more.
     wire gate_green_closed=!(yellow_pad || green_pad);
     wire red_ok=at_door(ax,ay,RED_DOOR), blue_ok=at_door(bx,by,BLUE_DOOR);
     wire lever=(afoot==FLOOR && ax+16>LEVER && ax<LEVER+LEVER_W) ||
@@ -70,16 +71,18 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     // Crate position and its contacts with the plank and the basin slide.
     wire [9:0] bctr=box_x+10'd12;
     wire [9:0] bbot={1'b0,box_y}+10'd48;
-    wire box_bd=bctr>=10'd160 && bctr<=10'd352;
     wire [9:0] box_sy=seesaw_y(bctr,tilt_mag,tilt_neg);
+    wire box_bd=box_sy!=0;
     wire box_on_board=box_bd && bbot==box_sy;
     wire [9:0] slide_y=ramp_y(bctr);
     wire box_on_slide=bctr>=10'd420 && bctr<=10'd452 && bbot==slide_y;
 
     // Seesaw weight balance. A player weighs 1, the crate weighs 3; a player
     // standing on the crate counts on the crate's side of the pivot.
-    wire a_on_board=acx>=10'd160 && acx<=10'd352 && afoot==seesaw_y(acx,tilt_mag,tilt_neg);
-    wire b_on_board=bcx>=10'd160 && bcx<=10'd352 && bfoot==seesaw_y(bcx,tilt_mag,tilt_neg);
+    wire [9:0] a_bd_y=seesaw_y(acx,tilt_mag,tilt_neg);
+    wire [9:0] b_bd_y=seesaw_y(bcx,tilt_mag,tilt_neg);
+    wire a_on_board=a_bd_y!=0 && afoot==a_bd_y;
+    wire b_on_board=b_bd_y!=0 && bfoot==b_bd_y;
     wire a_on_crate=(afoot=={1'b0,box_y}) && ax<box_x+BOX_W && ax+16>box_x;
     wire b_on_crate=(bfoot=={1'b0,box_y}) && bx<box_x+BOX_W && bx+16>box_x;
     wire box_left=box_on_board && bctr<10'd256;
@@ -93,9 +96,22 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire want_left=w_left>w_right;
     wire same_dir=tilt_neg==want_left;
     wire [6:0] mag_inc=(tilt_mag>=7'd50) ? 7'd53 : tilt_mag+7'd3;
-    wire [6:0] mag_dec=(tilt_mag>7'd3) ? tilt_mag-7'd3 : 7'd0;
+    wire [6:0] mag_dec=(tilt_mag>7'd6) ? (tilt_mag==7'd53 ? 7'd51 : tilt_mag-7'd3) : 7'd0;
     wire [6:0] mag_next=same_dir ? mag_inc : mag_dec;
-    wire neg_next=same_dir ? tilt_neg : ((tilt_mag>7'd3) ? tilt_neg : want_left);
+    wire neg_next=same_dir ? tilt_neg : ((tilt_mag>7'd6) ? tilt_neg : want_left);
+    // A body standing under the plank props it up: never swing the board down
+    // onto a free body, so nobody ends up caught inside the seesaw.
+    wire [9:0] sy_an=seesaw_y(acx,mag_next,neg_next);
+    wire [9:0] sy_bn=seesaw_y(bcx,mag_next,neg_next);
+    wire [9:0] sy_boxn=seesaw_y(bctr,mag_next,neg_next);
+    wire a_free=!(a_on_board || (a_on_crate && box_on_board));
+    wire b_free=!(b_on_board || (b_on_crate && box_on_board));
+    wire a_in_new=(sy_an!=0) && ({1'b0,ay}<sy_an+10'd8) && ({1'b0,ay}+10'd16>sy_an);
+    wire b_in_new=(sy_bn!=0) && ({1'b0,by}<sy_bn+10'd8) && ({1'b0,by}+10'd16>sy_bn);
+    wire a_in_cur=(a_bd_y!=0) && ({1'b0,ay}<a_bd_y+10'd8) && ({1'b0,ay}+10'd16>a_bd_y);
+    wire b_in_cur=(b_bd_y!=0) && ({1'b0,by}<b_bd_y+10'd8) && ({1'b0,by}+10'd16>b_bd_y);
+    wire tilt_stall=(a_free && a_in_new && !a_in_cur) ||
+                    (b_free && b_in_new && !b_in_cur);
 
     // Water elevator. Both riders and the whole stack are checked before a
     // one pixel move, exactly like the temple lift.
@@ -110,8 +126,6 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire [8:0] na=carry0 ? (descending ? ay+1'b1 : ay-1'b1) : ay;
     wire [8:0] nb=carry1 ? (descending ? by+1'b1 : by-1'b1) : by;
     wire clear_lift=!rock(ax,na,16,16) && !rock(bx,nb,16,16) &&
-         (gate_yellow_closed ? !rect(ax,na,16,16,YEL_L,YEL_T,YEL_R,YEL_B) &&
-                               !rect(bx,nb,16,16,YEL_L,YEL_T,YEL_R,YEL_B) : 1'b1) &&
          (gate_green_closed ? !rect(ax,na,16,16,GRN_L,GRN_T,GRN_R,GRN_B) &&
                               !rect(bx,nb,16,16,GRN_L,GRN_T,GRN_R,GRN_B) : 1'b1) &&
          !rect(ax,na,16,16,bx,nb,bx+16,nb+16) &&
@@ -131,7 +145,6 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire [9:0] nfoot={1'b0,ny}+10'd16;
     wire wall=rock(nx,ny,16,16) ||
               rect(nx,ny,16,16,ELEV_X,elev_y,ELEV_X+ELEV_W,elev_y+ELEV_H) ||
-              (gate_yellow_closed && rect(nx,ny,16,16,YEL_L,YEL_T,YEL_R,YEL_B)) ||
               (gate_green_closed && rect(nx,ny,16,16,GRN_L,GRN_T,GRN_R,GRN_B));
     wire crate_overlap=rect(xx,yy,16,16,box_x,box_y,box_x+BOX_W,box_y+BOX_H);
     wire escape_left=box_x>=16 && !rock(box_x-16,yy,16,16) &&
@@ -145,9 +158,9 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire crate_top=(nfoot=={1'b0,box_y}) && (nx<box_x+BOX_W) && (nx+16>box_x);
     // Ramps and the seesaw plank are solid thin bands: the probe column is
     // the body centre and the band spans [rtop, rtop+rthick) with the drawn
-    // thickness. Bodies rest on top and bump their heads from below; a body
-    // already inside a band (for example where a tilting plank sweeps past a
-    // standing body) is never trapped.
+    // thickness. Bodies rest on top and bump their heads from below, and the
+    // plank also blocks sideways entry, so a body cannot wander into the low
+    // wedge under the board where the plank would then pass through it.
     wire [9:0] rcol=nx+10'd8;
     wire [9:0] rtop=surf_y(rcol,tilt_mag,tilt_neg);
     wire [4:0] rthick=(rcol>=10'd160 && rcol<=10'd352) ? 5'd8 :
@@ -161,6 +174,13 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire band_y=(rtop!=0) && ({1'b0,ny}<rtop+{5'b0,rthick}) &&
                 ({1'b0,ny}+10'd16>rtop);
     wire ramp_block=band_y && !band_n;
+    // Side entry into the moving plank only (the pool bank and centre ramp
+    // keep their one-way top, which lets a body walk along the crate top).
+    wire [9:0] psy=seesaw_y(rcol,tilt_mag,tilt_neg);
+    wire [9:0] pcy=seesaw_y(xx+10'd8,tilt_mag,tilt_neg);
+    wire pband_y=(psy!=0) && ({1'b0,ny}<psy+10'd8) && ({1'b0,ny}+10'd16>psy);
+    wire pband_n=(pcy!=0) && ({1'b0,yy}<pcy+10'd8) && ({1'b0,yy}+10'd16>pcy);
+    wire plank_side=pband_y && !pband_n && !ramp_step;
     wire supported=wall || crate || crate_top || ramp_support ||
                    (body && oy==yy+16 && grounded[!id] && vy[!id]==0);
     // A grounded body walking down a slope snaps to the plank below it.
@@ -169,25 +189,27 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire launch=(supported || grace[id]!=0) && (action[2] || buffer_count[id]!=0);
     wire signed [15:0] prior=vy[id];
     // Same feel as the temple, with a slightly higher arc so a player can
-    // climb the three-unit crate (48 px tall) in one jump.
-    wire signed [15:0] speed=launch ? -16'sd1760 :
+    // climb the three-unit crate (48 px tall) in one jump. The hidden red gem
+    // by the basin column (gem 3) grants the fire actor three charged jumps;
+    // only that gem arms it and the gem art stays unchanged.
+    wire boost_jump=(id==0) && launch && boost!=0;
+    wire signed [15:0] speed=launch ? (boost_jump ? -16'sd2240 : -16'sd1760) :
                           prior>=1946 ? 16'sd2048 :
                           prior + (prior[15] ? 16'sd102 : 16'sd60);
     wire signed [15:0] travel=speed+$signed({8'b0,frac[id]});
     wire [9:0] push_x=action[1] ? box_x+1'b1 : box_x-1'b1;
     wire [9:0] push_c=push_x+10'd12;
-    wire push_bd=push_c>=10'd160 && push_c<=10'd352;
-    wire [9:0] push_by=push_bd ? seesaw_y(push_c,tilt_mag,tilt_neg) : bbot;
+    wire [9:0] push_sy=seesaw_y(push_c,tilt_mag,tilt_neg);
+    wire push_bd=push_sy!=0;
+    wire [9:0] push_by=push_bd ? push_sy : bbot;
     wire push_near=push_bd && ((push_by>=bbot) ? (push_by-bbot<=10'd3)
                                                : (bbot-push_by<=10'd3));
     wire push_hits_bd=push_bd && !push_near && (bbot>push_by) &&
                       (bbot<push_by+10'd56);
     wire push_snap_bd=push_bd && (box_on_board || push_near);
     wire [8:0] push_yy=push_snap_bd ? (push_by-10'd48) : box_y;
-    wire push_gate=(gate_yellow_closed &&
-                    rect(push_x,push_yy,BOX_W,BOX_H,YEL_L,YEL_T,YEL_R,YEL_B)) ||
-                   (gate_green_closed &&
-                    rect(push_x,push_yy,BOX_W,BOX_H,GRN_L,GRN_T,GRN_R,GRN_B));
+    wire push_gate=gate_green_closed &&
+                   rect(push_x,push_yy,BOX_W,BOX_H,GRN_L,GRN_T,GRN_R,GRN_B);
     // The pushing actor is adjacent to the crate, so only the other actor
     // blocks its destination.
     wire push_clear=push_x>=32 && push_x+BOX_W<=624 && !push_hits_bd &&
@@ -246,7 +268,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
             box_x<=BOX_HOME_X; box_y<=BOX_HOME_Y;
             tilt_mag<=7'd53; tilt_neg<=0;
             state<=READY; pending<=0; prev<=0; pause_request<=0;
-            gems<=0; freeze<=0; anim<=0; elapsed<=0; seconds<=90;
+            gems<=0; boost<=0; freeze<=0; anim<=0; elapsed<=0; seconds<=90;
         end else begin
             if(state==PLAY || state==READY) pending<=tapped;
             if(enter && state==PLAY) pause_request<=1;
@@ -262,7 +284,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                     end else elapsed<=next_time[24:0];
                 end
                 if((state==PLAY || state==DEAD) && timeout) begin
-                    state<=LOST; gems<=0; pending<=0;
+                    state<=LOST; gems<=0; boost<=0; pending<=0;
                 end else if(state==DEAD) begin
                     freeze<=freeze-1'b1;
                     if(freeze==1) state<=PLAY;
@@ -279,18 +301,22 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                     end
                 end else if(phase==2) begin
                     // Tilt the plank toward the heavier side and carry riders.
-                    tilt_mag<=mag_next;
-                    tilt_neg<=neg_next;
-                    if(a_on_board)
-                        y[0]<=seesaw_y(acx,mag_next,neg_next)-10'd16;
-                    else if(a_on_crate && box_on_board)
-                        y[0]<=seesaw_y(bctr,mag_next,neg_next)-10'd64;
-                    if(b_on_board)
-                        y[1]<=seesaw_y(bcx,mag_next,neg_next)-10'd16;
-                    else if(b_on_crate && box_on_board)
-                        y[1]<=seesaw_y(bctr,mag_next,neg_next)-10'd64;
-                    if(box_on_board)
-                        box_y<=seesaw_y(bctr,mag_next,neg_next)-10'd48;
+                    // A free body under the descending end props the board up
+                    // instead of being swept into it.
+                    if(!tilt_stall) begin
+                        tilt_mag<=mag_next;
+                        tilt_neg<=neg_next;
+                        if(a_on_board && sy_an!=0)
+                            y[0]<=sy_an-10'd16;
+                        else if(a_on_crate && box_on_board && sy_boxn!=0)
+                            y[0]<=sy_boxn-10'd64;
+                        if(b_on_board && sy_bn!=0)
+                            y[1]<=sy_bn-10'd16;
+                        else if(b_on_crate && box_on_board && sy_boxn!=0)
+                            y[1]<=sy_boxn-10'd64;
+                        if(box_on_board && sy_boxn!=0)
+                            box_y<=sy_boxn-10'd48;
+                    end
                 end else if(phase==3 || phase==4) begin
                     if(lost_box) begin
                         if(home_free) begin
@@ -327,6 +353,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                     if(setup_actor) begin
                         if(action[1]^action[0]) face[id]<=action[1];
                         dx<=(action[1]^action[0]) ? 2 : 0;
+                        if(launch && !id && boost!=0) boost<=boost-2'd1;
                         buffer_count[id]<=launch ? 0 : action[2] ? 6 :
                                         buffer_count[id]!=0 ? buffer_count[id]-1'b1 : 0;
                         grace[id]<=launch ? 0 : supported ? 4 :
@@ -348,7 +375,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                         end
                     end else if(horizontal && dx!=0) begin
                         dx<=dx-1'b1;
-                        if(!wall && !body && (!crate || (push_clear && dy==0))) begin
+                        if(!wall && !body && !plank_side && (!crate || (push_clear && dy==0))) begin
                             x[id]<=nx;
                             if(crate && dy==0) begin
                                 box_x<=push_x;
@@ -377,12 +404,17 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
                     for(i=0;i<8;i=i+1)
                         if(rect(i<4 ? ax : bx,i<4 ? ay : by,16,16,
                             gem_x(i)-8,gem_y(i)-8,gem_x(i)+8,gem_y(i)+8)) gems[i]<=1;
+                    // Gem 3 (the red gem beside the basin column) arms three
+                    // charged fire jumps the first time it is taken.
+                    if(!gems[3] && rect(ax,ay,16,16,
+                        gem_x(3)-8,gem_y(3)-8,gem_x(3)+8,gem_y(3)+8)) boost<=2'd3;
                     if(dead_a || dead_b) begin
                         state<=DEAD; freeze<=30; pending<=0; pause_request<=0;
                         for(i=0;i<2;i=i+1) if(i==0 ? dead_a : dead_b) begin
                             x[i]<=i==0 ? RED_X : BLUE_X; y[i]<=SPAWN_Y;
                             vy[i]<=0; frac[i]<=0; grounded[i]<=1; face[i]<=1;
                             buffer_count[i]<=0; grace[i]<=0; act[i]<=0;
+                            if(i==0) boost<=0;
                         end
                     end else if(red_ok && blue_ok) state<=WIN;
                 end
@@ -392,6 +424,6 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     wire [1:0] ma=grounded[0] ? {1'b0,act[0][0]^act[0][1]} : vy[0][15] ? 2 : 3;
     wire [1:0] mb=grounded[1] ? {1'b0,act[1][0]^act[1][1]} : vy[1][15] ? 2 : 3;
     forest_view view(px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,elev_y,
-                     tilt_mag,tilt_neg,gate_yellow_closed,gate_green_closed,
+                     tilt_mag,tilt_neg,gate_green_closed,
                      yellow_pad,green_pad,elev_up,red_ok,blue_ok,gems,seconds,state,rgb);
 endmodule

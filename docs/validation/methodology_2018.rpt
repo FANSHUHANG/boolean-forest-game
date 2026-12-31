@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date         : Thu Dec 31 17:43:01 2026
+| Date         : Thu Dec 31 20:21:03 2026
 | Host         : <host> running 64-bit major release  (build 9200)
 | Command      : report_methodology -file <repository>/outputs/validation/methodology_2018.rpt
 | Design       : boolean_top
@@ -23,13 +23,12 @@ Table of Contents
           Floorplan: impl_1
       Design limits: <entire design considered>
              Max violations: <unlimited>
-             Violations found: 11
-+----------+----------+---------------------------+------------+
-| Rule     | Severity | Description               | Violations |
-+----------+----------+---------------------------+------------+
-| DPIR-1   | Warning  | Asynchronous driver check | 7          |
-| SYNTH-13 | Warning  | combinational multiplier  | 4          |
-+----------+----------+---------------------------+------------+
+             Violations found: 7
++--------+----------+---------------------------+------------+
+| Rule   | Severity | Description               | Violations |
++--------+----------+---------------------------+------------+
+| DPIR-1 | Warning  | Asynchronous driver check | 7          |
++--------+----------+---------------------------+------------+
 
 2. REPORT DETAILS
 -----------------
@@ -65,27 +64,8 @@ Related violations: <none>
 
 DPIR-1#7 Warning
 Asynchronous driver check
-DSP scene/l1/view/seesaw_y94 input pin scene/l1/view/seesaw_y94/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+DSP scene/l1/view/seesaw_y93 input pin scene/l1/view/seesaw_y93/A[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
 Related violations: <none>
 
-SYNTH-13#1 Warning
-combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/p_0_out.
-Related violations: <none>
-
-SYNTH-13#2 Warning
-combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/p_0_out__0.
-Related violations: <none>
-
-SYNTH-13#3 Warning
-combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/seesaw_y3.
-Related violations: <none>
-
-SYNTH-13#4 Warning
-combinational multiplier
-Detected combinational multiplier in DSP instance scene/l1/seesaw_y4.
-Related violations: <none>
 
 

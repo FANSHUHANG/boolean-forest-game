@@ -9,9 +9,8 @@ localparam DOOR_Y=373, RED_DOOR=27, BLUE_DOOR=70, DOOR_W=28;
 localparam BOX_W=24, BOX_H=48, BOX_HOME_X=58, BOX_HOME_Y=176;
 localparam LEVER=466, LEVER_W=22;
 localparam RED_X=80, BLUE_X=38, SPAWN_Y=96;
-localparam YEL_L=120, YEL_R=132, YEL_T=52, YEL_B=112;
 localparam GRN_L=296, GRN_R=304, GRN_T=160, GRN_B=224;
-localparam FLOW=452, FLOW_R=515, FLOW_Y=338, FLOW_B=356;
+localparam FLOW=452, FLOW_R=524, FLOW_Y=338, FLOW_B=356;
 localparam LAVA_L=538, LAVA_R=583, PIT_L=516, PIT_R=583;
 localparam HOLE_L=412, HOLE_R=460;
 localparam SLAB_L=390, SLAB_T=168, SLAB_R=412, SLAB_B=176;
@@ -25,7 +24,7 @@ function rock;
     begin
         rock=xx<16 || xx+w>624 || yy<16 || yy+h>FLOOR ||
              rect(xx,yy,w,h,16,112,148,128) ||      // start ledge
-             rect(xx,yy,w,h,120,16,132,52) ||       // start wall above the gate
+             rect(xx,yy,w,h,120,16,132,52) ||       // pillar hanging over the start ledge
              rect(xx,yy,w,h,SLAB_L,SLAB_T,SLAB_R,SLAB_B) || // step to the centre ramp
              rect(xx,yy,w,h,16,224,HOLE_L,240) ||   // middle floor, left of the hatch
              rect(xx,yy,w,h,HOLE_R,224,488,240) ||  // slab above the basin
@@ -36,7 +35,7 @@ function rock;
              rect(xx,yy,w,h,426,136,466,144) ||     // steps to the upper right ledge
              rect(xx,yy,w,h,478,104,514,112) ||
              rect(xx,yy,w,h,524,236,532,372) ||     // shaft column down to the pool
-             rect(xx,yy,w,h,446,356,520,366) ||     // water basin floor
+             rect(xx,yy,w,h,446,356,532,372) ||     // water basin floor, joined to the column
              rect(xx,yy,w,h,512,372,556,388) ||     // shelf under the column
              rect(xx,yy,w,h,576,306,620,324) ||     // right shelf
              rect(xx,yy,w,h,608,391,624,412) ||     // lower right diagonal wall
@@ -60,21 +59,72 @@ function [1:0] liquid;
         if(foot==FLOW_B && xx<FLOW_R && xx+w>FLOW) liquid=WATER;
     end
 endfunction
-// The seesaw plank is a rigid board over x=160..352, pivoting at x=256.
-// mag 0..53 is the tilt in pixels at the ends; neg=1 lowers the left end.
-// Right-down at full tilt (neg=0, mag=53) reproduces the drawn reference.
+// The seesaw plank is a rigid 192 px board pivoting at (256,403). tilt_mag
+// 0..53 is the drop in pixels at the ends and tilt_neg=1 lowers the left
+// end. Because the board keeps its length while it swings, the horizontal
+// half-span (sw_h) shrinks and the slope (sw_tan, Q8) steepens with the
+// tilt; the two tables hold the 19 tilt steps the mechanism cycles through
+// (0,3,...,51,53). Right-down at full tilt (mag 53, neg 0) reproduces the
+// drawn reference: the tips sit at (176,350) and (336,456).
+function [6:0] sw_h;
+    input [6:0] mag;
+    case(mag)
+        7'd0,7'd3,7'd6,7'd9: sw_h=7'd96;
+        7'd12,7'd15: sw_h=7'd95;
+        7'd18,7'd21: sw_h=7'd94;
+        7'd24: sw_h=7'd93;
+        7'd27: sw_h=7'd92;
+        7'd30: sw_h=7'd91;
+        7'd33: sw_h=7'd90;
+        7'd36: sw_h=7'd89;
+        7'd39: sw_h=7'd88;
+        7'd42: sw_h=7'd86;
+        7'd45: sw_h=7'd85;
+        7'd48: sw_h=7'd83;
+        7'd51: sw_h=7'd81;
+        default: sw_h=7'd80;
+    endcase
+endfunction
+function [8:0] sw_tan;
+    input [6:0] mag;
+    case(mag)
+        7'd0: sw_tan=9'd0;
+        7'd3: sw_tan=9'd8;
+        7'd6: sw_tan=9'd16;
+        7'd9: sw_tan=9'd24;
+        7'd12: sw_tan=9'd32;
+        7'd15: sw_tan=9'd40;
+        7'd18: sw_tan=9'd49;
+        7'd21: sw_tan=9'd57;
+        7'd24: sw_tan=9'd66;
+        7'd27: sw_tan=9'd75;
+        7'd30: sw_tan=9'd84;
+        7'd33: sw_tan=9'd94;
+        7'd36: sw_tan=9'd104;
+        7'd39: sw_tan=9'd113;
+        7'd42: sw_tan=9'd125;
+        7'd45: sw_tan=9'd136;
+        7'd48: sw_tan=9'd148;
+        7'd51: sw_tan=9'd161;
+        default: sw_tan=9'd170;
+    endcase
+endfunction
+// Surface height of the board at column xx; 0 when xx is off the board.
 function [9:0] seesaw_y;
     input [9:0] xx;
     input [6:0] mag;
     input neg;
-    reg [15:0] t;
-    reg [23:0] p;
+    reg [9:0] t;
+    reg [6:0] h;
+    reg [8:0] tq;
+    reg [9:0] p;
     begin
-        t = xx>=10'd256 ? {6'b0,xx-10'd256} : {6'b0,10'd256-xx};
-        p = (({17'b0,mag} * t) * 24'd43) >> 12;
-        if(neg) seesaw_y = xx>=10'd256 ? 10'd403 - p[9:0] : 10'd403 + p[9:0];
-        else    seesaw_y = xx>=10'd256 ? 10'd403 + p[9:0] : 10'd403 - p[9:0];
-        if(seesaw_y>10'd456) seesaw_y=10'd456;
+        h = sw_h(mag); tq = sw_tan(mag);
+        t = xx>=10'd256 ? xx-10'd256 : 10'd256-xx;
+        p = (({1'b0,t} * {1'b0,tq}) + 15'd128) >> 8;
+        if(xx<10'd160 || xx>10'd352 || t>{3'b0,h}) seesaw_y=10'd0;
+        else if(neg) seesaw_y=xx>=10'd256 ? 10'd403-p : 10'd403+p;
+        else         seesaw_y=xx>=10'd256 ? 10'd403+p : 10'd403-p;
     end
 endfunction
 // Fixed ramps: the ramp from the upper centre ledge and the basin bank that
