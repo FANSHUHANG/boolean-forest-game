@@ -194,7 +194,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
             for(i=0;i<2;i=i+1) begin
                 vy[i]<=0; frac[i]<=0; buffer_count[i]<=0; grace[i]<=0; act[i]<=0;
             end
-            gold_y<=LOW; violet_y<=MID; running<=0; lever_up<=0; lever_fired<=0; dwell<=0;
+            gold_y<=MID; violet_y<=MID; running<=1; lever_up<=1; lever_fired<=0; dwell<=0;
             box_x<=STONE_X; box_y<=STONE_Y;
             state<=READY; pending<=0; prev<=0; pause_request<=0;
             gems<=0; freeze<=0; anim<=0; elapsed<=0; time_left<=8'd180;

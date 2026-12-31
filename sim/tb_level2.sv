@@ -205,7 +205,7 @@ module tb_level2;
         runf(0,30); place_pair(365,376,390,376); runf(0,1);
         check(st==3 && ay==448 && by==412 && ax==44 && bx==44,"poison both");
         runf(0,31); check(st==2 && ay==448 && by==412,"safe spawns");
-        btn; check(st==1 && d.l2.gems==0 && !d.l2.running && d.l2.box_x==362 && seconds==180,"full restart");
+        btn; check(st==1 && d.l2.gems==0 && d.l2.running && d.l2.lever_up && d.l2.box_x==362 && seconds==180 && d.l2.gold_y==280,"full restart");
         runf(1,1); place_pair(380,264,124,264); runf(0,1);
         check(!d.l2.gems,"wrong color gem");
         place_pair(124,264,380,264); runf(0,1);
