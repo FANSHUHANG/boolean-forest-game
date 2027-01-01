@@ -1,5 +1,7 @@
 # Vivado 2018.2 发布验证记录
 
+> 2027-01-01 第 3 关双门改为“倒角门框 + 火焰/水滴徽记”风格（保留第 2 关门的金框、橙火黄芯、青水滴白芯与短横条）后重新构建：本轮重跑 `tb_visual`（新增金框、内凹底、火焰侧焰/焰心、水滴/白芯与横条断言）与 `tb_game` 均通过；实际 RTL 首帧与确认的预览图逐像素一致（差异 0），已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `E61B69BBC5EB9332B5BE1149EDA571B4611E189CC86F0863224BBCA03A6F29A5`，时序 WNS `7.873 ns`、WHS `0.039 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10738`、Registers `967`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。
+
 > 2027-01-01 第 3 关补上左上角宝石计数（计时器右侧两枚 `9×8` 计数槽，拾取后变米白）并把双门改为统一倒角浮雕格式后重新构建：本轮只改动渲染层，重跑 `tb_visual`（新增门倒角与宝石计数槽断言）与 `tb_game`（完整按键通关、宝石拾取/重置）均通过；实际 RTL 首帧已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `70AB7F7BC2E06238F9FA70546DC8726D80980DC690AD84726AED368DF01AC280`，时序 WNS `6.507 ns`、WHS `0.055 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10900`、Registers `963`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。
 
 > 2027-01-01 第 3 关加入红/蓝可选宝石、左上角倒计时与统一倒角浮雕机关后重新构建：`tb_game`（含红/蓝宝石分别拾取、重开清空和完整按键通关）、`tb_resize`、`tb_visual`、`tb_controls`、`tb_feel`、`tb_static_level` 通过；`tb_level2` 仍复现既有 `crate shelf` 失败（frame=2729），`tb_navigation` 因本地工程缺少 `sim_navigation` 仿真集未能启动。实际 RTL 首帧已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `D577349362BAD580D4993AD7C3B7A392C21F5C7C6A7DEEC1CF9B1388369AB929`，时序 WNS `8.215 ns`、WHS `0.082 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10722`、Registers `963`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。

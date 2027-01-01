@@ -393,83 +393,69 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
     endfunction
 
     // Level-3 exit doors use the same bevel-relief language as the platforms
-    // and buttons: 1 px dark outline, bright top/left bevel, stepped face rows,
-    // dark right/bottom, inset panels, handle and tiny cap rivets. Each 32x44
-    // bay keeps the original two team colors (orange for A, cyan for B).
+    // Level-3 exits preserve the earlier temple-door fire/water motif: a shared
+    // beveled tan frame, team-colored inner rim and dark recess, a large flame
+    // (orange with yellow core) or droplet (cyan with white core), and a short
+    // accent bar below. Each bay stays 32x44 and keeps its original door box.
     function [23:0] door_px;
         input [5:0] lx,ly;
         input blue;
-        reg [23:0] outl,hi,hi2,mid,base,base2,dark,deep,recess,panel_hi,panel_dark;
+        reg [23:0] accent,hi,dark,core,outl,tan_hi,tan_hi2,tan_dk,tan_dk2;
+        reg [23:0] field,edge_dk,edge_lt;
+        reg [5:0] ey,dx;
         begin
             if(blue) begin
-                outl=24'h13232e; hi=24'hb8f8ff; hi2=24'h8beaff; mid=24'h64c7d6;
-                base=24'h438da0; base2=24'h397e91; dark=24'h2a5668; deep=24'h1c3647;
-                recess=24'h18262f; panel_hi=24'h79e8f0; panel_dark=24'h263c54;
+                accent=24'h69e8ff; hi=24'hc8fbff; dark=24'h2a9fc9; core=24'hdeffff;
             end else begin
-                outl=24'h2e1a15; hi=24'hffd28a; hi2=24'hffb65f; mid=24'hf08a50;
-                base=24'hd56c45; base2=24'hbd5940; dark=24'h8e443c; deep=24'h5c2d2a;
-                recess=24'h2b1a1e; panel_hi=24'hff9b55; panel_dark=24'h603b39;
+                accent=24'hff6638; hi=24'hffa25a; dark=24'hc74024; core=24'hffea68;
             end
+            outl=24'h171b11; tan_hi=24'hffe6a0; tan_hi2=24'he8c987;
+            tan_dk=24'hb89452; tan_dk2=24'ha88147;
+            field=24'h2a2118; edge_dk=24'h14110d; edge_lt=24'h3a2f23;
             door_px=outl;
-            if(ly>=1 && ly<=7 && lx>=1 && lx<=30) begin
-                if(ly==1) door_px=hi;
-                else if(ly==2) door_px=hi2;
-                else if(ly==3) door_px=mid;
-                else if(ly==4) door_px=base;
-                else if(ly==5) door_px=base2;
-                else if(ly==6) door_px=dark;
-                else door_px=deep;
+            // Tan beveled frame rows/columns.
+            if((ly==1 || ly==2 || ly==41 || ly==42) && lx>=1 && lx<=30) begin
+                if(ly==1) door_px=tan_hi;
+                else if(ly==2) door_px=tan_hi2;
+                else if(ly==41) door_px=tan_dk;
+                else door_px=tan_dk2;
             end
-            if(ly>=8 && ly<=39 && lx>=1 && lx<=6) begin
-                if(lx==1) door_px=hi;
-                else if(lx==2) door_px=hi2;
-                else if(lx==3) door_px=mid;
-                else if(lx==4) door_px=base;
-                else if(lx==5) door_px=base2;
-                else door_px=deep;
+            if((lx==1 || lx==2 || lx==29 || lx==30) && ly>=3 && ly<=40) begin
+                if(lx==1) door_px=tan_hi;
+                else if(lx==2) door_px=tan_hi2;
+                else if(lx==29) door_px=tan_dk;
+                else door_px=tan_dk2;
             end
-            if(ly>=8 && ly<=39 && lx>=25 && lx<=30) begin
-                if(lx==25) door_px=deep;
-                else if(lx==26) door_px=dark;
-                else if(lx==27) door_px=base2;
-                else if(lx==28) door_px=base;
-                else if(lx==29) door_px=dark;
-                else door_px=deep;
-            end
-            if(ly>=40 && ly<=42 && lx>=1 && lx<=30) begin
-                if(ly==40) door_px=hi2;
-                else if(ly==41) door_px=base2;
+            if(lx==2 && ly==41) door_px=tan_dk2;
+            // Team accent inner rim, bright upper/left and dark lower/right.
+            if((ly==3 || ly==4 || ly==39 || ly==40) && lx>=3 && lx<=28) begin
+                if(ly==3) door_px=hi;
+                else if(ly==4 || ly==39) door_px=accent;
                 else door_px=dark;
             end
-            if(lx>=7 && lx<=24 && ly>=8 && ly<=39) begin
-                door_px=recess;
-                if(lx==7 || ly==8) door_px=deep;
-                if(lx==24 || ly==39) door_px=panel_dark;
+            if((lx==3 || lx==4 || lx==27 || lx==28) && ly>=5 && ly<=38) begin
+                if(lx==3) door_px=hi;
+                else if(lx==4 || lx==27) door_px=accent;
+                else door_px=dark;
             end
-            if(lx>=8 && lx<=23 && ly>=9 && ly<=38) begin
-                door_px=base2;
-                if(ly==9 || lx==8) door_px=panel_hi;
-                if(lx==23 || ly==38) door_px=panel_dark;
-                if((lx==15 || lx==16) && ly!=9 && ly!=38) door_px=base;
-                if(lx>=10 && lx<=21 && ly>=12 && ly<=20) begin
-                    door_px=recess;
-                    if(lx==10 || ly==12) door_px=deep;
-                    if(lx==21 || ly==20) door_px=panel_dark;
-                    if(lx>=14 && lx<=17 && ly>=14 && ly<=18) door_px=dark;
-                end
-                if(lx>=10 && lx<=21 && ly>=23 && ly<=34) begin
-                    door_px=recess;
-                    if(lx==10 || ly==23) door_px=deep;
-                    if(lx==21 || ly==34) door_px=panel_dark;
-                    if(lx>=14 && lx<=17 && ly>=26 && ly<=32) door_px=dark;
-                end
-                if(lx>=20 && lx<=21 && ly>=26 && ly<=29) door_px=24'hffe5bb;
-                if(lx==19 && ly>=27 && ly<=29) door_px=dark;
+            // Recessed dark interior with a 1 px inset bevel.
+            if(lx>=5 && lx<=26 && ly>=5 && ly<=38) begin
+                door_px=field;
+                if(ly==5 || lx==5) door_px=edge_dk;
+                if(ly==38 || lx==26) door_px=edge_lt;
+                if(lx>=6 && lx<=25 && ly>=6 && ly<=37) door_px=field;
             end
-            if(((lx>=4 && lx<=5) || (lx>=27 && lx<=28)) && ly>=3 && ly<=4) begin
-                door_px=outl;
-                if(ly==3 && (lx==4 || lx==27)) door_px=24'hfff1c6;
+            // Fire/droplet emblem centered on lx=16; tip at ly=9.
+            if(ly>=9 && ly<=26) begin
+                ey=ly-9;
+                dx=lx<16 ? 16-lx : lx-16;
+                if(dx<=(ey>>1) && (ey<15 || dx<6)) door_px=accent;
+                if(!blue && ey>=4 && ey<=12 &&
+                   (dx==5 || dx==6 || (dx==7 && ey<11))) door_px=accent;
+                if(ey>=10 && dx<3) door_px=core;
             end
+            // Short horizontal bar below the emblem.
+            if((ly==31 || ly==32) && lx>=9 && lx<=23) door_px=accent;
         end
     endfunction
 
