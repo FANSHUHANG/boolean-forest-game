@@ -118,5 +118,5 @@
       "log": "tb_navigation.txt"
     }
   ],
-  "latest_run_note": "2027-01-01: Vivado 2018.2 nine-test regression after replacing the level one forest backdrop with a workshop scene (brick wall + timber frame combinational, four 69x83 machinery alcove tiles stored in block RAM as a 24-bit ROM, registered read aligned to the next raster pixel). Eight tests passed; tb_level1 passed the unchanged PS/2 route (1749 frames, 61 s left, gems=68) and all mechanism assertions. tb_level2 keeps its known crate shelf failure at frame 2551."
+  "latest_run_note": "2027-01-01: Vivado 2018.2 nine-test regression after recolouring the level one weight plate (yellow pad, x161..180 y215..223) to the same green palette as the player plate; only that 20x9 plate area changes in the captured frames. Eight tests passed; tb_level1 passed the unchanged PS/2 route (1749 frames, 61 s left, gems=68) and all mechanism assertions (plate pixel checks updated to the green slot values). tb_level2 keeps its known crate shelf failure at frame 2551."
 }

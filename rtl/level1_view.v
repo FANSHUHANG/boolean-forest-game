@@ -438,11 +438,11 @@ module forest_view(input clk,input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,in
             if(x<GRN_L+1 || x>=GRN_R-1 || y<GRN_T) rgb=24'h8b8b80;
             if(x>=GRN_L+2 && x<GRN_R-2 && y>=GRN_T+4 && y<GRN_B-6) rgb=24'h57c834;
         end
-        // Floor plates: embossed buttons in the gold (weight-3) and green
-        // palettes; they sink 2 px and drop their highlight while pressed.
+        // Floor plates: embossed buttons in the green palette; both open the
+        // same green gate.  They sink 2 px and drop their highlight while pressed.
         if(x>=PADY_L && x<PADY_R && y>=(yellow_pad ? 10'd217 : 10'd215) && y<MID) begin
             sp=button_px(x-PADY_L,y-(yellow_pad ? 10'd217 : 10'd215),
-                         PADY_R-PADY_L,yellow_pad,1'b0);
+                         PADY_R-PADY_L,yellow_pad,1'b1);
             if(sp!=24'h0) rgb=sp;
         end
         if(x>=PADG_L && x<PADG_R && y>=(green_pad ? 10'd85 : 83) && y<L2Y) begin

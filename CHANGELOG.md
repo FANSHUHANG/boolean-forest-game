@@ -1,5 +1,11 @@
 # 游戏更新日志
 
+## 2027-01-01 · 第一关重量按板改为绿色（与绿色按板同款外观）
+
+- 跷跷板右侧木板平台上的重量按板（原“黄色按板”，x161..180、y215..223）由金色槽改用与绿色按板完全相同的绿色槽（`rtl/level1_view.v` 中两处 `button_px` 调用均传 `green=1`），在木地板上更显眼。只改绘制：触发条件（石箱或箱 + 人，重量 ≥3）、碰撞盒与共开柱中绿门的逻辑全部不变；`sim/tb_level1.sv` 对应像素断言改为绿色槽值（描边 `07140d`、顶高光 `d6ffd8`、箭头 `f3fff3`、压下后 `63d16b`）。
+- 验证：三帧抓图与改前比对只有该 20×9 按板区域有差异（ready/win 各 180 像素，plate 25 像素），其余像素 0 差异。`tb_level1` 通过（`FOREST_ROUTE_PASS frames=1749 remaining=61 gems=68`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`）；九组回归仍八组通过，`tb_level2` 仍为已知 `crate shelf` 第 2551 帧失败。预览图 `outputs/game/forest_{ready,plate,win}.png` 已换新。
+- 重建 bit：WNS 7.619 ns / WHS 0.078 ns（3104 端点，WPWS 1234），LUT 15337 / 32600（47.05%），REG 1158，BRAM 24 / 75（32.00%，RAMB36E1），DSP 17；DRC 0 错（50 条警告：29 DPIP-1 + 20 REQP-1839 + 1 CHECK-3）、方法学 0 错（7 条 DPIR-1）。bit SHA-256 `fb072390244a8829af57e08201686ecd193372d6ce8186415aed144ec26e7f69`（2192119 字节）。`docs/validation/`、[第一关文档](docs/LEVEL1.md)与 [2018 验证记录](docs/VALIDATION_2018.md) 已同步。
+
 ## 2027-01-01 · 第一关背景改为工坊场景（静态贴图入 BRAM）
 
 - 仅替换第一关背景绘制，其余全部不动（地形、门、机关外观、石箱、液体、宝石、HUD、角色、物理、关卡逻辑与第二/三关未改）。新增 `rtl/level1_bg.vh`、`rtl/level1_bg_ram.vh`、`rtl/level1_bg_tiles.vh`，`rtl/level1_view.v` 删除原森林背景（拱门/藤蔓/叶簇）并改为 `bg_px(x,y,bg_tile,anim[4])`；`forest_view` 增加 `clk` 输入（`rtl/level1.v` 接入），`sim/tb_level1.sv` 的 `+preview` 抓帧按同步读提前一拍给上一光栅像素（断言不变）。
