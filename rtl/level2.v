@@ -17,6 +17,7 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     wire [5:0] size_a,size_b;
     wire lift_moving,lift_up;
     wire [8:0] lift_y;
+    wire gem3_r,gem3_b;
     reg active,prev_enter,prev_restart;
     wire enter=keys[9] && !prev_enter;
     wire go=!active && state==0 && selected==1 && enter;
@@ -33,9 +34,9 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     end
     game core(pixel,reset || back,tick,(active || go) ? 10'd0 : keys,restart,
         ax,bx,box_x,ay,by,box_y,door,state,old_time,selected,anim_frame,motion_a,motion_b,face_a,face_b,
-        level_id,size_a,size_b,lift_y,lift_moving,lift_up);
+        level_id,size_a,size_b,lift_y,lift_moving,lift_up,gem3_r,gem3_b);
     render legacy(px,py,ax,bx,box_x,ay,by,box_y,door,state,old_time,bars,
-        selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,old_rgb);
+        selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,gem3_r,gem3_b,old_rgb);
     temple l2(pixel,reset || !active || again || back,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
     assign seconds=active ? new_time : {1'b0,old_time};
     assign level2_active=active;

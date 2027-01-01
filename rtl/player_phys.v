@@ -195,10 +195,10 @@ module level3_physics(
     assign motion_a=!ga ? (va[15] ? 2 : 3) : (aa[0]^aa[1]) ? 1 : 0;
     assign motion_b=!gb ? (vb[15] ? 2 : 3) : (bb[0]^bb[1]) ? 1 : 0;
     // Grounded foot-center contact sets a persistent target size.
-    wire plus_a=ga && ay+wa==448 && ax+(wa>>1)>=224 && ax+(wa>>1)<256;
-    wire plus_b=gb && by+wb==448 && bx+(wb>>1)>=224 && bx+(wb>>1)<256;
-    wire minus_a=ga && ay+wa==448 && ax+(wa>>1)>=160 && ax+(wa>>1)<192;
-    wire minus_b=gb && by+wb==448 && bx+(wb>>1)>=160 && bx+(wb>>1)<192;
+    wire plus_a=ga && ay+wa==448 && ax+(wa>>1)>=229 && ax+(wa>>1)<250;
+    wire plus_b=gb && by+wb==448 && bx+(wb>>1)>=229 && bx+(wb>>1)<250;
+    wire minus_a=ga && ay+wa==448 && ax+(wa>>1)>=165 && ax+(wa>>1)<186;
+    wire minus_b=gb && by+wb==448 && bx+(wb>>1)>=165 && bx+(wb>>1)<186;
     wire onlift_a=ax<544 && ax+wa>480 && ay+wa==lift_y;
     wire onlift_b=bx<544 && bx+wb>480 && by+wb==lift_y;
     wire rides_a=onlift_a || (atop && onlift_b);

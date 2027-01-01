@@ -2,10 +2,10 @@
 module tb_game;
  reg clk=0,reset=1,tick=0,restart=0; reg [9:0] keys=0;
  always #20 clk=!clk;
- wire [9:0] ax,bx,box_x; wire [8:0] ay,by,box_y; wire door; wire [2:0] state; wire [6:0] seconds; wire [1:0] selected,motion_a,motion_b,level_id; wire anim_frame,face_a,face_b,lift_moving,lift_up; wire [5:0] size_a,size_b; wire [8:0] lift_y;
- game g(clk,reset,tick,keys,restart,ax,bx,box_x,ay,by,box_y,door,state,seconds,selected,anim_frame,motion_a,motion_b,face_a,face_b,level_id,size_a,size_b,lift_y,lift_moving,lift_up);
+ wire [9:0] ax,bx,box_x; wire [8:0] ay,by,box_y; wire door; wire [2:0] state; wire [6:0] seconds; wire [1:0] selected,motion_a,motion_b,level_id; wire anim_frame,face_a,face_b,lift_moving,lift_up; wire [5:0] size_a,size_b; wire [8:0] lift_y; wire gem3_r,gem3_b;
+ game g(clk,reset,tick,keys,restart,ax,bx,box_x,ay,by,box_y,door,state,seconds,selected,anim_frame,motion_a,motion_b,face_a,face_b,level_id,size_a,size_b,lift_y,lift_moving,lift_up,gem3_r,gem3_b);
  reg [9:0] px=0; reg [9:0] py=0; wire [23:0] rgb;
- render r(px,py,ax,bx,box_x,ay,by,box_y,door,state,seconds,1'b0,selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,rgb);
+ render r(px,py,ax,bx,box_x,ay,by,box_y,door,state,seconds,1'b0,selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,gem3_r,gem3_b,rgb);
  task frame(input [9:0] k); begin
   keys=k; wait((level_id==1 ? g.a.level1.phase==0 && g.b.level1.phase==0 : g.l3.phase==0));
   @(negedge clk); tick=1; @(negedge clk); tick=0;
@@ -89,7 +89,7 @@ module tb_game;
   $display("ROUTE setup A=%0d,%0d B=%0d,%0d",ax,ay,bx,by);
   frame(10'b101000); repeat(17) frame(10'b001000); repeat(28) frame(0);
   check(by+16==ay,"blue lands on red before resizing");
-  repeat(2) frame(10'b000010); repeat(10) frame(0);
+  repeat(4) frame(10'b000010); repeat(10) frame(0);
   check(size_a>0 && size_a<32,"growth has intermediate sizes");
   capture("level3_scaling.hex");
   repeat(40) frame(0);
@@ -113,6 +113,21 @@ module tb_game;
   $display("LEVEL3_KEYBOARD_ROUTE_PASS");
   restart=1; repeat(2) @(negedge clk); restart=0; repeat(2) @(negedge clk);
   check(state==0 && !size_a && !size_b && lift_y==448,"win restart resets size and lift");
+  // Optional gems: red only responds to red, blue only to blue, and restart
+  // clears both collected flags. No exit condition depends on them.
+  keys[8]=1; repeat(2) @(negedge clk); keys=0; repeat(2) @(negedge clk);
+  keys[9]=1; repeat(2) @(negedge clk); keys=0; repeat(2) @(negedge clk);
+  check(state==1 && level_id==3,"level three re-entered for gem check");
+  frame(10'b1); check(state==2,"gem check enters play");
+  g.l3.ax=320; g.l3.ay=304; #1;
+  tick=1; @(negedge clk); tick=0; @(negedge clk);
+  check(gem3_r && !gem3_b,"only red player collects red gem");
+  g.l3.bx=384; g.l3.by=424; #1;
+  tick=1; @(negedge clk); tick=0; @(negedge clk);
+  check(gem3_r && gem3_b,"blue player collects blue gem");
+  restart=1; repeat(2) @(negedge clk); restart=0; repeat(3) @(negedge clk);
+  check(!gem3_r && !gem3_b,"restart clears collected gems");
+  $display("LEVEL3_GEM_PASS");
   $display("LEVEL3_ROUTE_PASS"); $display("LEVEL1_ROUTE_PASS"); $display("TEST_PASS"); $finish;
  end
  initial begin #20000000; $fatal(1,"simulation watchdog"); end

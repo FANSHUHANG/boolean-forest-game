@@ -6,7 +6,8 @@ module game #(parameter HZ=25000000, FRAME_CLOCKS=420000)(
     output reg [1:0] selected, output reg anim_frame,
     output wire [1:0] motion_a,motion_b, output wire face_a,face_b,
     output wire [1:0] level_id, output wire [5:0] size_a,size_b,
-    output reg [8:0] lift_y, output wire lift_moving,lift_up);
+    output reg [8:0] lift_y, output wire lift_moving,lift_up,
+    output reg gem3_r,gem3_b);
     localparam MENU=0, READY=1, PLAY=2, PAUSE=3, WIN=4, LOST=5, SOON=6;
     reg [4:0] freeze;
     reg [2:0] animation_div;
@@ -84,6 +85,13 @@ module game #(parameter HZ=25000000, FRAME_CLOCKS=420000)(
     wire level1_pressure=(box_x < 480 && box_x+24 > 448 && box_y==424) ||
                 (ax < 480 && ax+16 > 448 && ay==432) ||
                 (bx < 480 && bx+16 > 448 && by==432);
+    // Level-3 optional gems: red on the raised ledge (red player only), blue
+    // on the floor (blue player only). Collection uses the same 16x16 hit box
+    // convention as the level-two gems and never blocks either exit.
+    wire [10:0] gem_aw=11'd16+{5'd0,size_a};
+    wire [10:0] gem_bw=11'd16+{5'd0,size_b};
+    wire gem_r_hit=(ax<336 && ax+gem_aw>320 && ay<320 && ay+gem_aw>304);
+    wire gem_b_hit=(bx<400 && bx+gem_bw>384 && by<440 && by+gem_bw>424);
     assign door=level1_pressure && current_level==1;
     assign motion_a=current_level==3 ? ma3 : walk_a ? 1 : jump_a ? 2 : fall_a ? 3 : 0;
     assign motion_b=current_level==3 ? mb3 : walk_b ? 1 : jump_b ? 2 : fall_b ? 3 : 0;
@@ -93,9 +101,14 @@ module game #(parameter HZ=25000000, FRAME_CLOCKS=420000)(
             state<=MENU; selected<=0; seconds<=90; elapsed<=0; freeze<=0;
             soon_frames<=0; prev_jump<=0; pending_jump<=0; prev_menu<=0;
             restart_prev<=0; player_reset<=0; anim_frame<=0; animation_div<=0;
-            lift_y<=9'd448;
+            lift_y<=9'd448; gem3_r<=0; gem3_b<=0;
         end else begin
             player_reset<=0;
+            if(player_reset) begin gem3_r<=0; gem3_b<=0; end
+            else if(tick && state==PLAY && current_level==3) begin
+                if(gem_r_hit && !gem3_r) gem3_r<=1;
+                if(gem_b_hit && !gem3_b) gem3_b<=1;
+            end
             prev_jump<=jump_keys;
             if(player_reset || restart_edge || !(state==READY || state==PLAY)) pending_jump<=0;
             else if(tick) pending_jump<=0;

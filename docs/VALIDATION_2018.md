@@ -1,5 +1,7 @@
 # Vivado 2018.2 发布验证记录
 
+> 2027-01-01 第 3 关加入红/蓝可选宝石、左上角倒计时与统一倒角浮雕机关后重新构建：`tb_game`（含红/蓝宝石分别拾取、重开清空和完整按键通关）、`tb_resize`、`tb_visual`、`tb_controls`、`tb_feel`、`tb_static_level` 通过；`tb_level2` 仍复现既有 `crate shelf` 失败（frame=2729），`tb_navigation` 因本地工程缺少 `sim_navigation` 仿真集未能启动。实际 RTL 首帧已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `D577349362BAD580D4993AD7C3B7A392C21F5C7C6A7DEEC1CF9B1388369AB929`，时序 WNS `8.215 ns`、WHS `0.082 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10722`、Registers `963`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。
+
 > 2027-01-01 第 2 关背景改为分层丛林古庙壁画（v5）后完成块 RAM 瓦片化并重新构建：`rtl/level2_bg_v5.vh` 仅保留固定调色板、程序化墙面底色 `bg_v5_base_idx` 与 `temple_bg_pixel`，装饰层改为 `rtl/level2_bg_map.hex`（80×60 瓦片地图）与 `rtl/level2_bg_tiles0.hex` / `rtl/level2_bg_tiles1.hex`（714 个 8×8 唯一瓦片，拆为 32K 与 16K 两个存储体）；`temple_view` 增加 `clk` 并改用三块同步读 Block RAM，流水线地址寄存器加 `DONT_TOUCH` 以阻止被 RAMB 输出寄存器吸收。实际 RTL 首帧与确认的 v5 预览全帧逐像素差异为 0（231,320 个背景像素 + 75,880 个前景遮罩像素）；正式版 bit SHA-256 为 `3F24C388224F56CCF86E727E922817339B450028E26EC0AFA22746EF772888ED`，时序 WNS `9.681 ns`、WHS `0.037 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10202`（原组合查表版 `17851`，约 -42.9%）、Registers `950`、Block RAM Tile `11.5`（11×RAMB36 + 1×RAMB18，占 75 的 15.33%）、DSP `0`。本轮未重跑完整 `tb_level2` 回归。下方早先记录为历史值。
 
 > 2027-01-01 第 2 关背景改为丛林古庙像素浮雕后再次构建：实际 RTL 首帧与确认的 v4 背景预览逐像素一致（全部 231,320 个可见背景像素差异为 0，75,880 个前景遮罩像素与旧帧差异为 0）；正式版 bit SHA-256 为 `7B62C3ECBE14703E89DFDF2B2BEF94E8D78563BE155F5FF80C29E52F2D22FCBA`，时序 WNS `7.824 ns`、WHS `0.079 ns`，DRC 0 违规，Slice LUTs `10537`、Registers `919`。下方早先记录为历史值。
