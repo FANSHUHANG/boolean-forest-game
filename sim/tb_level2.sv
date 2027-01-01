@@ -68,17 +68,37 @@ module tb_level2;
         end
     endtask
     task capture(input string name);
-        integer fd,xx,yy;
+        integer fd,xx,yy,k;
         begin
             if($test$plusargs("preview")) begin
                 fd=$fopen(name,"w");
-                for(yy=0;yy<480;yy=yy+1) begin
-                    for(xx=0;xx<640;xx=xx+1) begin
-                        px=xx; py=yy; #1;
-                        if(^rgb===1'bx) $fatal(1,"unknown pixel");
-                        $fwrite(fd,"%06h",rgb);
+                // Background tilemap + atlas are read from synchronous Block RAM
+                // with registered addresses (map four scan pixels ahead, atlas
+                // two ahead). Warm the pipeline from pixel (795,524) so that
+                // pixel (0,0) is aligned and walk the real 800x525 scan cadence.
+                px=10'd795; py=10'd524;
+                for(k=0;k<5;k=k+1) begin
+                    @(posedge clk); #1;
+                    if(px==10'd799) begin
+                        px=10'd0;
+                        py=(py==10'd524) ? 10'd0 : py+10'd1;
+                    end else px=px+10'd1;
+                end
+                #1;
+                if(^rgb===1'bx) $fatal(1,"unknown pixel");
+                $fwrite(fd,"%06h",rgb);
+                for(yy=0;yy<525;yy=yy+1) begin
+                    for(xx=0;xx<800;xx=xx+1) begin
+                        if(xx!=0 || yy!=0) begin
+                            @(posedge clk); #1;
+                            px=xx; py=yy; #1;
+                            if(xx<640 && yy<480) begin
+                                if(^rgb===1'bx) $fatal(1,"unknown pixel");
+                                $fwrite(fd,"%06h",rgb);
+                                if(xx==639) $fdisplay(fd,"");
+                            end
+                        end
                     end
-                    $fdisplay(fd,"");
                 end
                 $fclose(fd); @(negedge clk);
             end

@@ -4,7 +4,7 @@ localparam [2:0] READY=1, PLAY=2, DEAD=3, WIN=4, LOST=5, HOLD=7;
 localparam [1:0] DRY=0, FIRE=1, WATER=2, VENOM=3;
 localparam FLOOR=464, LOW=392, MID=280, HIGH=168, ROOF=94;
 localparam YL=16, YR=96, PL=544, PR=624, LH=8;
-localparam LEVER=152, PAD1=172, PAD2=488, PAD2_Y=HIGH, PADW=32;
+localparam LEVER=152, PAD1=172, PAD2=488, PAD2_Y=HIGH, PADW=21, PAD_INSET=5, LEVERW=32;
 localparam STONE_X=362, STONE_Y=128, SIDE=24, STOP_L=48, STOP_R=496;
 localparam RED_X=44, RED_Y=FLOOR-16, BLUE_X=44, BLUE_Y=428-16;
 localparam RED_DOOR=516, BLUE_DOOR=568, DOOR_W=40;
@@ -56,5 +56,9 @@ function at_door;
 endfunction
 function on_pad;
     input [9:0] xx; input [8:0] yy; input [9:0] px; input [8:0] py;
-    begin on_pad=yy+16==py && xx<px+PADW && xx+16>px; end
+    begin on_pad=yy+16==py && xx<px+PAD_INSET+PADW && xx+16>px+PAD_INSET; end
+endfunction
+function on_lever;
+    input [9:0] xx; input [8:0] yy; input [9:0] px; input [8:0] py;
+    begin on_lever=yy+16==py && xx<px+LEVERW && xx+16>px; end
 endfunction

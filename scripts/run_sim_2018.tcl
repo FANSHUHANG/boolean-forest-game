@@ -15,6 +15,13 @@ proc game2018::run_test {test out} {
     lassign $test simset top markers
     puts "REGRESSION_START $top"
     set_property xsim.simulate.runtime all [get_filesets $simset]
+    # Level 2's background tile atlas is loaded at runtime by $readmemh.
+    # Put it where xsim runs (behav/xsim) before launching the simulator.
+    set xsimdir [file join $root vivado2018 andigan_2018.sim $simset behav xsim]
+    file mkdir $xsimdir
+    foreach hexname {level2_bg_map.hex level2_bg_tiles0.hex level2_bg_tiles1.hex} {
+        file copy -force [file join $root rtl $hexname] [file join $xsimdir $hexname]
+    }
     launch_simulation -simset $simset -mode behavioral
     # runtime=all already runs to completion. Do not resume after $finish.
     close_sim

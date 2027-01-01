@@ -75,8 +75,9 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     wire [8:0] ay=y[0], by=y[1];
     wire pad1=on_pad(ax,ay,PAD1,MID) || on_pad(bx,by,PAD1,MID);
     wire pad2=on_pad(ax,ay,PAD2,PAD2_Y) || on_pad(bx,by,PAD2,PAD2_Y) ||
-              (box_y+SIDE==PAD2_Y && box_x<PAD2+PADW && box_x+SIDE>PAD2);
-    wire lever=on_pad(ax,ay,LEVER,LOW) || on_pad(bx,by,LEVER,LOW);
+              (box_y+SIDE==PAD2_Y && box_x<PAD2+PAD_INSET+PADW &&
+               box_x+SIDE>PAD2+PAD_INSET);
+    wire lever=on_lever(ax,ay,LEVER,LOW) || on_lever(bx,by,LEVER,LOW);
     wire lever_horizontal=keys[1] || keys[0] || keys[4] || keys[3];
     wire lever_idle=lever && !lever_horizontal;
     wire red_ok=at_door(ax,ay,RED_DOOR), blue_ok=at_door(bx,by,BLUE_DOOR);
@@ -296,7 +297,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     end
     wire [1:0] ma=grounded[0] ? {1'b0,act[0][0]^act[0][1]} : vy[0][15] ? 2 : 3;
     wire [1:0] mb=grounded[1] ? {1'b0,act[1][0]^act[1][1]} : vy[1][15] ? 2 : 3;
-    temple_view view(px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,gold_y,violet_y,
+    temple_view view(clk,px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,gold_y,violet_y,
                      pad1,pad2,lever_up,red_ok,blue_ok,gems,time_left,state,rgb);
 `ifdef LEVEL2_DEBUG
     level2_debug u_dbg (
