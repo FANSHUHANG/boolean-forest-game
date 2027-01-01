@@ -25,6 +25,9 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     wire [9:0] rtop=(x>=10'd374 && x<=10'd398) ? ramp_y(x+10'd8) :
                      (x>=10'd416 && x<10'd446) ? ramp_y(x) : 10'd0;
     wire [9:0] sboard=(x>=10'd160 && x<=10'd352) ? seesaw_y(x,tilt_mag,tilt_neg) : 10'd0;
+    wire [6:0] ps_h=sw_h(tilt_mag);
+    wire [9:0] ps_left=10'd256-{3'b0,ps_h};
+    wire [9:0] ps_len={2'b0,ps_h,1'b0}+10'd1;
     wire [9:0] ry_s=sboard!=10'd0 ? sboard : rtop;
     wire ry_on=sboard!=10'd0 || rtop!=10'd0;
     // Wider plank on the ledge ramp; the seesaw and basin bank stay thin.
@@ -82,6 +85,250 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
         default:font=0;
         endcase
     endfunction
+    // Beveled-emboss platform (8 px thick): dark contour, lit top row,
+    // graded body, thick shadow edge, bright accent line, 8 px beveled end
+    // caps, recessed reinforcement panel and 2x2 rivets with a bright
+    // top-left pixel.  purple=0 is the wooden seesaw board, purple=1 the
+    // water elevator (same slot order, level one wood/purple palettes).
+    function [23:0] plat_px;
+        input [9:0] u;
+        input [9:0] len;
+        input [3:0] v;
+        input purple;
+        reg [23:0] c_out,c_hi,c_top,c_body,c_mid,c_deep,c_acc,c_clam,c_chigh,
+                   c_panel,c_rdark,c_rbright;
+        reg [9:0] cap,pin;
+        begin
+            if(purple) begin
+                c_out=24'h191322; c_hi=24'hf8e5ff; c_top=24'he0b8ff; c_body=24'h7b5da4;
+                c_mid=24'h574178; c_deep=24'h37294f; c_acc=24'hc46be8;
+                c_clam=24'hf4d9ff; c_chigh=24'hf8e5ff; c_panel=24'h38294f;
+                c_rdark=24'h191322; c_rbright=24'hf8e5ff;
+            end else begin
+                c_out=24'h2e2114; c_hi=24'hffe9b0; c_top=24'he8c480; c_body=24'hb8945c;
+                c_mid=24'h94774a; c_deep=24'h6b5233; c_acc=24'hf0c46a;
+                c_clam=24'hffe0a0; c_chigh=24'hfff3d0; c_panel=24'h5c4428;
+                c_rdark=24'h2e2114; c_rbright=24'hfff1c6;
+            end
+            plat_px=24'h0;
+            cap=(len>=10'd48) ? 10'd8 : 10'd6;
+            pin=cap+10'd3;
+            if(u<len && v<4'd8) begin
+                // 2 px chamfer on all four corners.
+                if(!((u+v<2) || ((len-1-u)+v<2) ||
+                     (u+7-v<2) || ((len-1-u)+7-v<2))) begin
+                    case(v)
+                        4'd0: plat_px=c_hi;
+                        4'd1: plat_px=c_top;
+                        4'd2: plat_px=c_body;
+                        4'd3: plat_px=c_mid;
+                        4'd4: plat_px=c_deep;
+                        4'd5: plat_px=c_out;
+                        4'd6: plat_px=c_acc;
+                        default: plat_px=c_out;
+                    endcase
+                    if(u==10'd0 || u==len-10'd1 || v==4'd7) plat_px=c_out;
+                    if(u<cap) begin
+                        case(v)
+                            4'd0: plat_px=(u<=10'd2) ? c_chigh : c_clam;
+                            4'd1: plat_px=(u<=10'd2) ? c_chigh : c_clam;
+                            4'd2: plat_px=(u<=10'd1) ? c_clam : c_top;
+                            4'd3: plat_px=c_body;
+                            4'd4: plat_px=c_mid;
+                            4'd5: plat_px=c_out;
+                            default: ;
+                        endcase
+                        if(u==10'd0) plat_px=c_out;
+                    end else if(u>=len-cap) begin
+                        case(v)
+                            4'd0: plat_px=c_clam;
+                            4'd1: plat_px=c_top;
+                            4'd2: plat_px=c_body;
+                            4'd3: plat_px=c_mid;
+                            4'd4: plat_px=c_deep;
+                            4'd5: plat_px=c_out;
+                            default: ;
+                        endcase
+                        if(u==len-10'd1) plat_px=c_out;
+                    end else if(u>=pin && u<len-pin && v>=4'd1 && v<=4'd5) begin
+                        case(v)
+                            4'd1: plat_px=c_top;
+                            4'd2: plat_px=c_body;
+                            4'd3: plat_px=c_mid;
+                            4'd4: plat_px=c_deep;
+                            default: plat_px=c_panel;
+                        endcase
+                        if(u==pin || u==len-pin-10'd1) plat_px=c_deep;
+                        if(len>=10'd48) begin
+                            if((u[3:0]==4'd12 || u[3:0]==4'd13) && (v==4'd2 || v==4'd3)) begin
+                                plat_px=c_rdark;
+                                if(u[3:0]==4'd12 && v==4'd2) plat_px=c_rbright;
+                            end
+                        end else if((u==10'd9 || u==10'd10 || u==10'd19 || u==10'd20) &&
+                                    (v==4'd2 || v==4'd3)) begin
+                            plat_px=c_rdark;
+                            if((u==10'd9 || u==10'd19) && v==4'd2) plat_px=c_rbright;
+                        end
+                    end
+                end
+            end
+        end
+    endfunction
+    // Beveled pressure plate: contoured top-highlight, lit face with dark
+    // tread groove, body with side rivets, bright/dark front faces and a
+    // bottom shadow, plus a 7 px wide tapering down-chevron.  Pressed plates
+    // sink 2 px (9 -> 7 rows), drop the top highlight to the lit face and
+    // keep the chevron on two rows.
+    function [23:0] button_px;
+        input [5:0] u;
+        input [3:0] v;
+        input [5:0] w;
+        input pressed;
+        input green;
+        reg [23:0] c_out,c_shadow,c_fhi,c_fd,c_body,c_face,c_hi,c_groove,c_rivet,c_icon;
+        reg [5:0] cx;
+        begin
+            if(green) begin
+                c_out=24'h07140d; c_shadow=24'h0c2e18; c_fhi=24'h1f6a33; c_fd=24'h144527;
+                c_body=24'h2f8f43; c_face=24'h63d16b; c_hi=24'hd6ffd8; c_groove=24'h144527;
+                c_rivet=24'ha6f2a8; c_icon=24'hf3fff3;
+            end else begin
+                c_out=24'h3a2110; c_shadow=24'h6f3c10; c_fhi=24'hc9761c; c_fd=24'ha85e16;
+                c_body=24'he79a2c; c_face=24'hffc24a; c_hi=24'hffe9a8; c_groove=24'ha85e16;
+                c_rivet=24'hfff1c6; c_icon=24'hfffbe8;
+            end
+            cx=(w-6'd1)>>1;
+            button_px=24'h0;
+            if(u<w) begin
+                if(!pressed) begin
+                    if(v<4'd9) begin
+                        case(v)
+                            4'd0: begin
+                                button_px=c_hi;
+                                if(u<6'd2 || u>=w-6'd2) button_px=c_out;
+                            end
+                            4'd1: begin
+                                button_px=(u==6'd0 || u==w-6'd1) ? c_out :
+                                    ((u+6'd4>=cx && u<=cx+6'd4) ? c_groove : c_face);
+                                if((u+6'd3>=cx && u<=cx-6'd2) || (u>=cx+6'd2 && u<=cx+6'd3))
+                                    button_px=c_icon;
+                            end
+                            4'd2: begin
+                                button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_body;
+                                if(u==6'd3 || u==6'd4 || u==w-6'd5 || u==w-6'd4) button_px=c_rivet;
+                                if(u==6'd3 || u==w-6'd5) button_px=c_hi;
+                                if((u+6'd2>=cx && u<=cx-6'd1) || (u>=cx+6'd1 && u<=cx+6'd2))
+                                    button_px=c_icon;
+                            end
+                            4'd3: begin
+                                button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_body;
+                                if(u==6'd3 || u==6'd4 || u==w-6'd5 || u==w-6'd4) button_px=c_rivet;
+                                if(u+6'd1>=cx && u<=cx+6'd1) button_px=c_icon;
+                            end
+                            4'd4: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_body;
+                            4'd5: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_fhi;
+                            4'd6: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_fd;
+                            4'd7: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_shadow;
+                            default: button_px=c_out;
+                        endcase
+                    end
+                end else begin
+                    if(v<4'd7) begin
+                        case(v)
+                            4'd0: begin
+                                if(u<6'd2 || u>=w-6'd2) button_px=c_out;
+                                else if(u+6'd4>=cx && u<=cx+6'd4) button_px=c_groove;
+                                else button_px=c_face;
+                                if((u+6'd3>=cx && u<=cx-6'd2) || (u>=cx+6'd2 && u<=cx+6'd3))
+                                    button_px=c_icon;
+                            end
+                            4'd1: begin
+                                button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_body;
+                                if(u==6'd3 || u==6'd4 || u==w-6'd5 || u==w-6'd4) button_px=c_rivet;
+                                if(u==6'd3 || u==w-6'd5) button_px=c_hi;
+                                if((u+6'd2>=cx && u<=cx-6'd1) || (u>=cx+6'd1 && u<=cx+6'd2))
+                                    button_px=c_icon;
+                            end
+                            4'd2: begin
+                                button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_body;
+                                if(u==6'd3 || u==6'd4 || u==w-6'd5 || u==w-6'd4) button_px=c_rivet;
+                            end
+                            4'd3: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_fhi;
+                            4'd4: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_fd;
+                            4'd5: button_px=(u==6'd0 || u==w-6'd1) ? c_out : c_shadow;
+                            default: button_px=c_out;
+                        endcase
+                    end
+                end
+            end
+        end
+    endfunction
+    // 24x27 floor lever, one pixel table per row (left to right).
+    function [95:0] lever_row;
+        input [4:0] v;
+        begin
+            case(v)
+                5'd0: lever_row = 96'h000000000000000011111000;
+                5'd1: lever_row = 96'h000000000000000188888100;
+                5'd2: lever_row = 96'h000000000000001899877710;
+                5'd3: lever_row = 96'h000000000000001898777710;
+                5'd4: lever_row = 96'h000000000000001888887710;
+                5'd5: lever_row = 96'h000000000000001877777710;
+                5'd6: lever_row = 96'h000000000000001877777710;
+                5'd7: lever_row = 96'h000000000000001877777710;
+                5'd8: lever_row = 96'h000000000000000177777100;
+                5'd9: lever_row = 96'h000000000000000155571000;
+                5'd10: lever_row = 96'h000000000000000155670000;
+                5'd11: lever_row = 96'h000000000000001556770000;
+                5'd12: lever_row = 96'h000000000000015556700000;
+                5'd13: lever_row = 96'h000000000000015567100000;
+                5'd14: lever_row = 96'h000000000000155677000000;
+                5'd15: lever_row = 96'h000000000001555670000000;
+                5'd16: lever_row = 96'h000000001111556710000000;
+                5'd17: lever_row = 96'h000000001885556700000000;
+                5'd18: lever_row = 96'h000000001A55567100000000;
+                5'd19: lever_row = 96'h000001111A55677111100000;
+                5'd20: lever_row = 96'h000001221AAAAAA144100000;
+                5'd21: lever_row = 96'h000001223333333444100000;
+                5'd22: lever_row = 96'h011111223333333444111110;
+                5'd23: lever_row = 96'h012222222222222222333310;
+                5'd24: lever_row = 96'h012233333333333333344410;
+                5'd25: lever_row = 96'h012233333333333333344410;
+                5'd26: lever_row = 96'h011111111111111111111110;
+                default: lever_row = 96'h0;
+            endcase
+        end
+    endfunction
+    function [23:0] lever_col;
+        input [3:0] k;
+        begin
+            case(k)
+                4'h1: lever_col=24'h18081f; // outline
+                4'h2: lever_col=24'hc3bda5; // stone lit
+                4'h3: lever_col=24'h8f8a75; // stone body
+                4'h4: lever_col=24'h575448; // stone shade
+                4'h5: lever_col=24'hf2c4ff; // arm highlight
+                4'h6: lever_col=24'hcc66e2; // arm body
+                4'h7: lever_col=24'ha338ad; // arm shade / grip body
+                4'h8: lever_col=24'hf0a8ff; // grip lit / pivot lit
+                4'h9: lever_col=24'hfff0ff; // white highlight
+                4'hA: lever_col=24'h6e2584; // pivot shade
+                default: lever_col=24'h0;
+            endcase
+        end
+    endfunction
+    function [23:0] lever_px;
+        input [4:0] u;
+        input [4:0] v;
+        reg [95:0] r,sh;
+        reg [6:0] shamt;
+        begin
+            r=lever_row(v);
+            shamt=(7'd23-{2'b0,u})<<2;
+            sh=r>>shamt;
+            lever_px=lever_col(sh[3:0]);
+        end
+    endfunction
     wire hint_top=y>=32 && y<46;
     wire hint_bot=y>=58 && y<72;
     wire hints=hint_top || hint_bot;
@@ -101,6 +348,8 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     integer i;
     reg [9:0] gx,gy;
     reg [23:0] gem;
+    reg [23:0] sp;
+    reg [9:0] lx2;
     always @* begin
         // Recessed masonry and distant arches, kept darker than walkways.
         rgb=y<96 ? 24'h36381d : y<288 ? 24'h2c3019 : 24'h272a17;
@@ -128,12 +377,16 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
             else if(!rock(x,y+1,1,1)) rgb=24'h161a10;
             else if(!rock(x,y+3,1,1)) rgb=24'h503b29;
         end
-        // Ramps: moving seesaw plank, ledge slopes and the pool bank.
-        if(ry_on && y>=ry_s && y<ry_s+{5'b0,ry_h}) begin
+        // Moving seesaw plank: beveled-emboss wooden platform.  Fixed ramps
+        // (centre slope and basin bank) keep their original wood shading.
+        if(sboard!=10'd0 && y>=sboard && y<sboard+10'd8) begin
+            sp=plat_px(x-ps_left,ps_len,y-sboard,1'b0);
+            if(sp!=24'h0) rgb=sp;
+        end else if(rtop!=10'd0 && y>=rtop && y<rtop+{5'b0,ry_h}) begin
             rgb=(x[5]^y[4]) ? 24'h8f7a4d : 24'h9c8355;
-            if(y<ry_s+2) rgb=24'hf8d482;
-            else if(y==ry_s+2) rgb=24'hcaa463;
-            else if(y>=ry_s+{5'b0,ry_h}-10'd1) rgb=24'h3d2f1d;
+            if(y<rtop+2) rgb=24'hf8d482;
+            else if(y==rtop+2) rgb=24'hcaa463;
+            else if(y>=rtop+{5'b0,ry_h}-10'd1) rgb=24'h3d2f1d;
             else if(x[3:0]==0) rgb=24'h6f5939;
         end
         // Seesaw pivot: amber ball on an A-frame under the plank.
@@ -181,35 +434,32 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
             if(x<GRN_L+1 || x>=GRN_R-1 || y<GRN_T) rgb=24'h8b8b80;
             if(x>=GRN_L+2 && x<GRN_R-2 && y>=GRN_T+4 && y<GRN_B-6) rgb=24'h57c834;
         end
-        // Floor plates: the yellow one lowers only under three units of weight.
-        if(x>=PADY_L && x<PADY_R && y>=215 && y<MID) begin
-            rgb=24'hc96f1c;
-            if(x>=PADY_L+2 && x<PADY_R-2 && y>=216 && y<MID-1) rgb=24'hff9424;
-            if(x>=PADY_L+4 && x<PADY_R-4 && y>=(yellow_pad ? 220 : 215) && y<(yellow_pad ? 223 : 219))
-                rgb=24'hffe04a;
+        // Floor plates: embossed buttons in the gold (weight-3) and green
+        // palettes; they sink 2 px and drop their highlight while pressed.
+        if(x>=PADY_L && x<PADY_R && y>=(yellow_pad ? 10'd217 : 10'd215) && y<MID) begin
+            sp=button_px(x-PADY_L,y-(yellow_pad ? 10'd217 : 10'd215),
+                         PADY_R-PADY_L,yellow_pad,1'b0);
+            if(sp!=24'h0) rgb=sp;
         end
-        if(x>=PADG_L && x<PADG_R && y>=83 && y<L2Y) begin
-            rgb=24'hc96f1c;
-            if(x>=PADG_L+2 && x<PADG_R-2 && y>=84 && y<L2Y-1) rgb=24'hff9424;
-            if(x>=PADG_L+4 && x<PADG_R-4 && y>=(green_pad ? 88 : 83) && y<(green_pad ? 91 : 87))
-                rgb=24'h57c834;
+        if(x>=PADG_L && x<PADG_R && y>=(green_pad ? 10'd85 : 83) && y<L2Y) begin
+            sp=button_px(x-PADG_L,y-(green_pad ? 10'd85 : 10'd83),
+                         PADG_R-PADG_L,green_pad,1'b1);
+            if(sp!=24'h0) rgb=sp;
         end
-        // Purple water elevator and its guide rails.
+        // Water elevator: beveled-emboss purple platform and guide rails.
         if(x>=ELEV_X && x<ELEV_X+ELEV_W && y>=elev_y && y<elev_y+ELEV_H) begin
-            rgb=y<elev_y+2 ? 24'hfff1c6 : y<elev_y+6 ? 24'hcf55f5 : 24'h5b2a6b;
-            if(y>=elev_y+2 && y<elev_y+6 && x[2:0]==0) rgb=24'h9c3dc4;
+            sp=plat_px(x-ELEV_X,10'd30,y-{1'b0,elev_y},1'b1);
+            if(sp!=24'h0) rgb=sp;
         end
         if((x==ELEV_X-1 || x==ELEV_X+ELEV_W) && y>=ELEV_TOP && y<=ELEV_LOW+ELEV_H && y[2:0]<4)
-            rgb=24'h596080;
-        // Floor lever: amber base and a purple ball handle.
-        if(x>=LEVER+1 && x<LEVER+LEVER_W-1 && y>=450 && y<FLOOR) begin
-            rgb=24'hffd23c;
-            if(x==LEVER+1 || x==LEVER+LEVER_W-2 || y==450) rgb=24'h7a4a12;
-            if(x>=LEVER+7 && x<LEVER+23 && y>=452 && y<455) rgb=elev_up ? 24'hcf55f5 : 24'h8c2fa8;
+            rgb=y[2] ? 24'h3a2b52 : 24'h8e6ab4;
+        // Floor lever: 24x27 beveled rock-base lever with a purple arm and
+        // grip (matches the purple lift it controls); pulled = mirrored.
+        if(x>=10'd465 && x<10'd489 && y>=10'd429 && y<10'd456) begin
+            lx2=elev_up ? (x-10'd465) : (10'd488-x);
+            sp=lever_px(lx2[4:0],y-10'd429);
+            if(sp!=24'h0) rgb=sp;
         end
-        if(y>=441 && y<=450 && (x==LEVER+17+(450-y) || x==LEVER+18+(450-y))) rgb=24'hffd23c;
-        if(y>=436 && y<=444 && x>=LEVER+19 && x<=LEVER+27 &&
-           x>=LEVER+21 && x<=LEVER+25 && y>=438 && y<=442) rgb=24'hcf55f5;
         // Stone crate: 24 x 48, same block language as the temple.
         if(bu<BOX_W && bv<BOX_H) begin
             rgb=(bu<2 || bv<2 || bu>=BOX_W-2 || bv>=BOX_H-2) ? 24'h24242d :
