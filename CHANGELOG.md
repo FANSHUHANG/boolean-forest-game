@@ -1,5 +1,13 @@
 # 游戏更新日志
 
+## 2027-01-01 · 第一关背景改为工坊场景（静态贴图入 BRAM）
+
+- 仅替换第一关背景绘制，其余全部不动（地形、门、机关外观、石箱、液体、宝石、HUD、角色、物理、关卡逻辑与第二/三关未改）。新增 `rtl/level1_bg.vh`、`rtl/level1_bg_ram.vh`、`rtl/level1_bg_tiles.vh`，`rtl/level1_view.v` 删除原森林背景（拱门/藤蔓/叶簇）并改为 `bg_px(x,y,bg_tile,anim[4])`；`forest_view` 增加 `clk` 输入（`rtl/level1.v` 接入），`sim/tb_level1.sv` 的 `+preview` 抓帧按同步读提前一拍给上一光栅像素（断言不变）。
+- **工坊背景**：16 px 错缝砖墙（三段墙色 + 隔砖提亮 + 砖缝/上沿/下沿明暗）与每 128 px 木构架（竖柱、过梁、窗台梁、钉头）保持组合逻辑；每 128×128 单元开 69×83 壁龛，`(bay+band)&3` 轮换四类陈设——齿轮组、工具板（锤/扳手/手锯）、置物架 + 吊灯（4 个光晕点随 `anim[4]` 变亮）、锅炉与压力表。
+- **BRAM 存静态贴图**：四张壁龛贴图（22,908 × 24 bit）以 `initial` 写在 `bg_ram`，`bg_tile <= bg_ram[bg_addr]` 同步读，地址按下一光栅像素（x+1，行末步进/回绕 800×525）提前一拍；综合为 24 个 RAMB36E1（32.00%），不占分布式 RAM。
+- 验证：与改前帧逐像素比对，原背景像素全部换成工坊图、前景像素 0 差异；`tb_level1` 通过（`FOREST_ROUTE_PASS frames=1749 remaining=61 gems=68`、`FOREST_MECHANISMS_PASS`、`FOREST_TIMEOUT_PASS`、`TEST_PASS`）；九组回归八组通过，`tb_level2` 仍为已知 `crate shelf` 第 2551 帧失败。预览图 `outputs/game/forest_{ready,plate,win}.png` 已由实际仿真换新。
+- 重建 bit：WNS 6.237 ns / WHS 0.119 ns（3134 端点，WPWS 1243），**LUT 15298 / 32600（46.93%）**，REG 1167 / 65200（1.79%），**BRAM 24 / 75（32.00%，RAMB36E1）**，DSP 17 / 120（14.17%），BUFG 3 / MMCM 1；DRC 0 错（29 条 DPIP-1 + 20 条 REQP-1839 块 RAM 异步控制检查，报告上限 20 + 1 条 CHECK-3 上限提示）、方法学 0 错（7 条 DPIR-1 警告）。LUT 较上版 15360 少 62，时序裕量由 3.684 ns 提升到 6.237 ns；bit SHA-256 `73787a4c25729d50d10562c9f8704d5be16667c2972d207f069903aeae25e4d4`（2192119 字节）。`docs/validation/` 证据、[第一关文档](docs/LEVEL1.md)（新增“背景：工坊”一节）与 [2018 验证记录](docs/VALIDATION_2018.md) 已同步。
+
 ## 2027-01-01 · 第一关机关改为倒角浮雕像素风
 
 - 按团队《机关方案》（第 2 关 `feat/level2-lever-upper-half` / `12635fe` 的“倒角浮雕像素风”）重绘第一关机关，只改 `rtl/level1_view.v`：固定 640×480、24-bit 定色、无渐变/半透明/抗锯齿，左上光源、1 px 深色轮廓，7 个语义色槽按本关数据取色；门、墙体、石箱、背景、毒池、角色及全部物理碰撞不变。

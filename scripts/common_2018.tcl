@@ -2,7 +2,7 @@ namespace eval game2018 {
     variable root [file normalize [file join [file dirname [info script]] ..]]
     variable project_file [file join $root vivado2018 andigan_2018.xpr]
     variable rtl_names {boolean_top controls video_timing game player_phys map_rom render player_sprite level1 level1_view level2 level2_view render_static static_level_top}
-    variable headers {level1_map.vh level2_map.vh}
+    variable headers {level1_map.vh level1_bg.vh level1_bg_ram.vh level1_bg_tiles.vh level2_map.vh}
     variable tests {
         {sim_1 tb_game {LEVEL1_KEYBOARD_ROUTE_PASS LEVEL3_KEYBOARD_ROUTE_PASS LEVEL1_ROUTE_PASS LEVEL3_ROUTE_PASS TEST_PASS}}
         {sim_level1 tb_level1 {FOREST_ROUTE_PASS FOREST_MECHANISMS_PASS FOREST_TIMEOUT_PASS TEST_PASS}}

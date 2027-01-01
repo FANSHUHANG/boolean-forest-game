@@ -7,14 +7,14 @@
   "top": "boolean_top",
   "bitstream": "outputs/boolean_top_2018.bit",
   "bitstream_bytes": 2192119,
-  "bitstream_sha256": "d8313bd44e96bd449859c9a85940bb6db61c306b26369e43e1af8e0d634f96af",
-  "wns_ns": 3.684,
+  "bitstream_sha256": "73787a4c25729d50d10562c9f8704d5be16667c2972d207f069903aeae25e4d4",
+  "wns_ns": 6.237,
   "tns_ns": 0.0,
   "whs_ns": 0.119,
   "ths_ns": 0.0,
-  "slice_luts": 15360,
-  "slice_registers": 1164,
-  "bram_tiles": 0,
+  "slice_luts": 15298,
+  "slice_registers": 1167,
+  "bram_tiles": 24,
   "dsps": 17,
   "bufg": 3,
   "mmcm": 1,
@@ -31,8 +31,14 @@
     "13 output ports without output delay",
     "9 input ports without input delay covered by user false path"
   ],
-  "build_validation_note": "Vivado 2018.2 synthesis, implementation, timing/DRC/methodology report export and bitgen completed after restyling the level one mechanisms (water lift and fixed-length seesaw plank as 8 px beveled-emboss platforms, gold/green pressure plates as embossed buttons with a 2 px pressed sink, 24x27 mirrored floor lever with stone base and purple arm) in rtl/level1_view.v per the team mechanism style guide; physics, doors, walls, crate, background and level 2/3 files unchanged.",
+  "build_validation_note": "Vivado 2018.2 synthesis, implementation, timing/DRC/methodology report export and bitgen completed after replacing the level one forest backdrop with a workshop scene: brick wall and timber framing stay combinational in rtl/level1_bg.vh while the four 69x83 machinery alcove tiles (gears, tool rack, shelf with pendant lamp, boiler with gauge) live in a 24-bit block-RAM ROM (rtl/level1_bg_ram.vh + rtl/level1_bg_tiles.vh, 24 RAMB36). foreground, physics, doors, walls, crate, mechanisms, level 2/3 files unchanged.",
   "verify_rebuild_scope": "Migration baseline only. The helper was not rerun for the current merged level 1/2/3 build.",
-  "drc_warnings": 29,
-  "methodology_warnings": 7
+  "drc_warnings": 50,
+  "methodology_warnings": 7,
+  "drc_warning_summary": {
+    "DPIP-1": 29,
+    "REQP-1839": 20,
+    "CHECK-3": 1
+  },
+  "drc_warning_note": "REQP-1839 (RAMB36 async control check, report capped at 20 violations) flags the block-RAM address pins being driven by the raster counters pixel_x/pixel_y, which have the video async reset; the 24 block RAMs hold read-only initialised alcove tiles and their output is only consumed inside the active-video alcove region, so asserting reset cannot corrupt stored data."
 }

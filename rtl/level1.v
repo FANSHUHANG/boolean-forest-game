@@ -423,7 +423,7 @@ module forest(input clk, reset, tick, input [5:0] keys, input enter,
     end
     wire [1:0] ma=grounded[0] ? {1'b0,act[0][0]^act[0][1]} : vy[0][15] ? 2 : 3;
     wire [1:0] mb=grounded[1] ? {1'b0,act[1][0]^act[1][1]} : vy[1][15] ? 2 : 3;
-    forest_view view(px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,elev_y,
+    forest_view view(clk,px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,elev_y,
                      tilt_mag,tilt_neg,gate_green_closed,
                      yellow_pad,green_pad,elev_up,red_ok,blue_ok,gems,seconds,state,rgb);
 endmodule

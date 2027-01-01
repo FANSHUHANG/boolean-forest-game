@@ -1,23 +1,40 @@
-// Pixel art for the forest temple. Raster and movement share the same solids.
-module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] by,
+// Pixel art for the workshop. Raster and movement share the same solids.
+module forest_view(input clk,input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] by,
     input [1:0] face,ma,mb,input [5:0] anim,input [9:0] box_x,input [8:0] box_y,
     input [8:0] elev_y,input [6:0] tilt_mag,input tilt_neg,
     input gate_green_closed,
     input yellow_pad,green_pad,input elev_up,input red_ok,blue_ok,input [7:0] gems,
     input [6:0] seconds,input [2:0] state,output reg [23:0] rgb);
     `include "level1_map.vh"
+    // The alcove tile lives in block RAM: address the next raster pixel so
+    // the synchronous read lands on the current pixel with no extra latency.
+    wire [9:0] bg_nx=(x==10'd799) ? 10'd0 : x+10'd1;
+    wire [9:0] bg_ny=(x==10'd799) ? ((y==10'd524) ? 10'd0 : y+10'd1) : y;
+    wire [6:0] bg_ax=bg_nx[6:0]-7'd30;
+    wire [6:0] bg_yy=bg_ny[6:0];
+    wire bg_in=(bg_ax<=7'd68) && (bg_yy>=7'd28) && (bg_yy<=7'd110);
+    wire [6:0] bg_row=bg_yy-7'd28;
+    wire [1:0] bg_typ=bg_nx[8:7]+bg_ny[8:7];
+    wire [14:0] bg_rowmul={8'b0,bg_row}*15'd69;
+    reg [14:0] bg_base;
+    always @* begin
+        case(bg_typ)
+            2'd0: bg_base=15'd0;
+            2'd1: bg_base=15'd5727;
+            2'd2: bg_base=15'd11454;
+            default: bg_base=15'd17181;
+        endcase
+    end
+    wire [14:0] bg_addr=bg_in ? (bg_base+bg_rowmul+{8'b0,bg_ax}) : 15'd0;
+    `include "level1_bg_ram.vh"
+    `include "level1_bg.vh"
     wire [9:0] rx=x-ax,ry=y-ay,wx=x-bx,wy=y-by;
     wire [23:0] red,blue;
     temple_sprite r(rx[3:0],ry[3:0],1'b0,face[0],ma,anim[3],red);
     temple_sprite b(wx[3:0],wy[3:0],1'b1,face[1],mb,anim[3],blue);
     wire [4:0] brick=x[4:0]^{y[4],4'b0};
     wire [3:0] row=y[3:0];
-    wire [6:0] arch=x[6:0]<64 ? 63-x[6:0] : x[6:0]-64;
-    wire [6:0] arch_y=y[6:0];
     wire [3:0] wave=x[3:0]+{anim[4:3],2'b00};
-    wire [9:0] vine=x[6:0]-(y[6] ? 28 : 88);
-    wire [5:0] leaf_h=y[5:0];
-    wire [9:0] leaf_x=vine+(leaf_h[3] ? 1 : 0);
     wire [4:0] block_u=x[4:0]^{y[3],4'b0};
     // The centre ramp is sampled at the same body-centre column as physics.
     // The basin bank stops at the water slab's left face (x=446) so the plank
@@ -351,21 +368,8 @@ module forest_view(input [9:0] x,y,ax,input [8:0] ay,input [9:0] bx,input [8:0] 
     reg [23:0] sp;
     reg [9:0] lx2;
     always @* begin
-        // Recessed masonry and distant arches, kept darker than walkways.
-        rgb=y<96 ? 24'h36381d : y<288 ? 24'h2c3019 : 24'h272a17;
-        if(x[6]^y[5]) rgb=rgb+24'h030301;
-        if(arch<38 && arch_y>23 && arch_y+14>arch && arch_y<114)
-            rgb=arch>32 || arch_y<30 || arch_y+6<arch ? 24'h3d4024 : 24'h222513;
-        if(brick==0 || row==0) rgb=rgb-24'h090905;
-        else if(row==1) rgb=rgb+24'h030302;
-        if((x[6:0]==33 && y[5:0]==43) || (x[7:0]==88 && y[6:0]==54))
-            rgb=anim[4] ? 24'hfff195 : 24'h988850;
-        if((x[8]^y[7]) && leaf_h<30) begin
-            if(leaf_x<2) rgb=24'h476735;
-            if(leaf_h[3:0]>=4 && leaf_h[3:0]<9 && leaf_x>=2 && leaf_x<8 &&
-               leaf_x+leaf_h[3:0]>=8 && leaf_x+leaf_h[3:0]<13)
-                rgb=leaf_h[1] ? 24'h77a645 : 24'h50752d;
-        end
+        // Workshop backdrop: wall/frame plus the block-RAM alcove tile.
+        rgb=bg_px(x,y,bg_tile,anim[4]);
         if(rock(x,y,1,1)) begin
             rgb=(x[5]^y[4]) ? 24'h897045 : 24'h967c50;
             if(row[2:0]==0 || block_u==0) rgb=24'h58462d;

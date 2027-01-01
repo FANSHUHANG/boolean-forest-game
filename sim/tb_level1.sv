@@ -68,12 +68,20 @@ module tb_level1;
         end
     endtask
     task capture(input string name);
-        integer fd,xx,yy;
+        integer fd,xx,yy,ppx,ppy;
         begin
             if($test$plusargs("preview")) begin
                 fd=$fopen(name,"w");
                 for(yy=0;yy<480;yy=yy+1) begin
                     for(xx=0;xx<640;xx=xx+1) begin
+                        // Present the predecessor raster position so the
+                        // block-RAM alcove prefetch lands on (xx,yy).
+                        if(xx==0) begin
+                            ppx=799; ppy=(yy==0) ? 524 : yy-1;
+                        end else begin
+                            ppx=xx-1; ppy=yy;
+                        end
+                        px=ppx; py=ppy; @(posedge clk); #1;
                         px=xx; py=yy; #1;
                         if(^rgb===1'bx) $fatal(1,"unknown pixel");
                         $fwrite(fd,"%06h",rgb);

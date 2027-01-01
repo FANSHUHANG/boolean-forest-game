@@ -118,5 +118,5 @@
       "log": "tb_navigation.txt"
     }
   ],
-  "latest_run_note": "2027-01-01: Vivado 2018.2 nine-test regression after restyling level one mechanisms in rtl/level1_view.v (beveled-emboss platform skin for the 30x8 purple water lift and the 192 px wooden seesaw plank, gold/green embossed pressure-plate buttons with pressed-sink state, 24x27 stone-base purple floor lever mirrored when pulled, purple lift rails). Eight tests passed; tb_level1 passed the unchanged PS/2 route (1749 frames, 61 s left, gems=68) plus the new mechanism pixel assertions. tb_level2 keeps its known crate shelf failure at frame 2551."
+  "latest_run_note": "2027-01-01: Vivado 2018.2 nine-test regression after replacing the level one forest backdrop with a workshop scene (brick wall + timber frame combinational, four 69x83 machinery alcove tiles stored in block RAM as a 24-bit ROM, registered read aligned to the next raster pixel). Eight tests passed; tb_level1 passed the unchanged PS/2 route (1749 frames, 61 s left, gems=68) and all mechanism assertions. tb_level2 keeps its known crate shelf failure at frame 2551."
 }
