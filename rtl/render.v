@@ -392,7 +392,91 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
         end
     endfunction
 
+    // Level-3 exit doors use the same bevel-relief language as the platforms
+    // and buttons: 1 px dark outline, bright top/left bevel, stepped face rows,
+    // dark right/bottom, inset panels, handle and tiny cap rivets. Each 32x44
+    // bay keeps the original two team colors (orange for A, cyan for B).
+    function [23:0] door_px;
+        input [5:0] lx,ly;
+        input blue;
+        reg [23:0] outl,hi,hi2,mid,base,base2,dark,deep,recess,panel_hi,panel_dark;
+        begin
+            if(blue) begin
+                outl=24'h13232e; hi=24'hb8f8ff; hi2=24'h8beaff; mid=24'h64c7d6;
+                base=24'h438da0; base2=24'h397e91; dark=24'h2a5668; deep=24'h1c3647;
+                recess=24'h18262f; panel_hi=24'h79e8f0; panel_dark=24'h263c54;
+            end else begin
+                outl=24'h2e1a15; hi=24'hffd28a; hi2=24'hffb65f; mid=24'hf08a50;
+                base=24'hd56c45; base2=24'hbd5940; dark=24'h8e443c; deep=24'h5c2d2a;
+                recess=24'h2b1a1e; panel_hi=24'hff9b55; panel_dark=24'h603b39;
+            end
+            door_px=outl;
+            if(ly>=1 && ly<=7 && lx>=1 && lx<=30) begin
+                if(ly==1) door_px=hi;
+                else if(ly==2) door_px=hi2;
+                else if(ly==3) door_px=mid;
+                else if(ly==4) door_px=base;
+                else if(ly==5) door_px=base2;
+                else if(ly==6) door_px=dark;
+                else door_px=deep;
+            end
+            if(ly>=8 && ly<=39 && lx>=1 && lx<=6) begin
+                if(lx==1) door_px=hi;
+                else if(lx==2) door_px=hi2;
+                else if(lx==3) door_px=mid;
+                else if(lx==4) door_px=base;
+                else if(lx==5) door_px=base2;
+                else door_px=deep;
+            end
+            if(ly>=8 && ly<=39 && lx>=25 && lx<=30) begin
+                if(lx==25) door_px=deep;
+                else if(lx==26) door_px=dark;
+                else if(lx==27) door_px=base2;
+                else if(lx==28) door_px=base;
+                else if(lx==29) door_px=dark;
+                else door_px=deep;
+            end
+            if(ly>=40 && ly<=42 && lx>=1 && lx<=30) begin
+                if(ly==40) door_px=hi2;
+                else if(ly==41) door_px=base2;
+                else door_px=dark;
+            end
+            if(lx>=7 && lx<=24 && ly>=8 && ly<=39) begin
+                door_px=recess;
+                if(lx==7 || ly==8) door_px=deep;
+                if(lx==24 || ly==39) door_px=panel_dark;
+            end
+            if(lx>=8 && lx<=23 && ly>=9 && ly<=38) begin
+                door_px=base2;
+                if(ly==9 || lx==8) door_px=panel_hi;
+                if(lx==23 || ly==38) door_px=panel_dark;
+                if((lx==15 || lx==16) && ly!=9 && ly!=38) door_px=base;
+                if(lx>=10 && lx<=21 && ly>=12 && ly<=20) begin
+                    door_px=recess;
+                    if(lx==10 || ly==12) door_px=deep;
+                    if(lx==21 || ly==20) door_px=panel_dark;
+                    if(lx>=14 && lx<=17 && ly>=14 && ly<=18) door_px=dark;
+                end
+                if(lx>=10 && lx<=21 && ly>=23 && ly<=34) begin
+                    door_px=recess;
+                    if(lx==10 || ly==23) door_px=deep;
+                    if(lx==21 || ly==34) door_px=panel_dark;
+                    if(lx>=14 && lx<=17 && ly>=26 && ly<=32) door_px=dark;
+                end
+                if(lx>=20 && lx<=21 && ly>=26 && ly<=29) door_px=24'hffe5bb;
+                if(lx==19 && ly>=27 && ly<=29) door_px=dark;
+            end
+            if(((lx>=4 && lx<=5) || (lx>=27 && lx<=28)) && ly>=3 && ly<=4) begin
+                door_px=outl;
+                if(ly==3 && (lx==4 || lx==27)) door_px=24'hfff1c6;
+            end
+        end
+    endfunction
+
     wire [9:0] ledge_lx=x>=544 ? x-544 : x-288;
+    wire [9:0] door_lx=x>=576 ? x-576 : x-544;
+    wire [5:0] door_ly=y-284;
+    wire door_blue=x>=576;
     wire [8:0] ledge_w=x>=544 ? 9'd64 : 9'd192;
     wire ledge_px=((x>=288 && x<480) || (x>=544 && x<608)) && y>=328 && y<344;
     wire [3:0] ledge_ly=y-328;
@@ -453,41 +537,9 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
         if(lift_px)
             rgb=plat_px(lift_lx,lift_ly,9'd64,1'b1);
 
-        // Twin temple doors sit inside broad team-colored masonry panels.
-        if(x>=544 && x<608 && y>=284 && y<328) begin
-            if(x<576) begin
-                rgb=(y[3]^x[3]) ? 24'hbd5940 : 24'hd56c45;
-                if(y<287) rgb=24'hffb65f;
-                if(x==544 || x==575 || y==284 || y==327) rgb=24'h603b39;
-                if(y>=288 && y<292) rgb=24'hf08a50;
-                if(x>=548 && x<573 && y>=292 && y<328) begin
-                    rgb=24'hc67647;
-                    if(x==548 || x==572 || y==292) rgb=24'hff9b55;
-                    else if(x==550 || x==570 || y==294) rgb=24'hae5260;
-                    else if(x>=552 && x<569 && y>=296) rgb=24'h25232d;
-                    if(x>=554 && x<567 && y>=299 && y<324 && x[2:0]==0)
-                        rgb=24'h342832;
-                    if(x>=565 && x<=567 && y>=310 && y<=313) rgb=24'hffe5bb;
-                end
-                if((x==546 || x==573) && y>=296 && y<324 && y[2:0]<4) rgb=24'hffcf84;
-            end else begin
-                rgb=(y[3]^x[3]) ? 24'h397e91 : 24'h438da0;
-                if(y<287) rgb=24'h8beaff;
-                if(x==576 || x==607 || y==284 || y==327) rgb=24'h263c54;
-                if(y>=288 && y<292) rgb=24'h64c7d6;
-                if(x>=579 && x<604 && y>=292 && y<328) begin
-                    rgb=24'h438da0;
-                    if(x==579 || x==603 || y==292) rgb=24'h79e8f0;
-                    else if(x==581 || x==601 || y==294) rgb=24'h477e9d;
-                    else if(x>=583 && x<600 && y>=296) rgb=24'h202733;
-                    if(x>=585 && x<598 && y>=299 && y<324 && x[2:0]==0)
-                        rgb=24'h2d3441;
-                    if(x>=585 && x<=587 && y>=310 && y<=313) rgb=24'hffe5bb;
-                end
-                if((x==578 || x==605) && y>=296 && y<324 && y[2:0]<4) rgb=24'hb2f4eb;
-            end
-            if(y>=324 && y<328 && (x==548 || x==572 || x==579 || x==603)) rgb=24'hfff1c6;
-        end
+        // Twin bevel-relief temple doors (orange for red player, cyan for blue).
+        if(x>=544 && x<608 && y>=284 && y<328)
+            rgb=door_px(door_lx[5:0],door_ly,door_blue);
 
         // Red gem on the upper ledge and blue gem on the floor; each remains
         // until its matching-color player collects it.
@@ -513,6 +565,12 @@ module render_level3_temple(input [9:0] x,y,ax,bx,input [8:0] ay,by,
             rgb=24'hffe77e;
         if(x>=86 && x<=89 && ((y>=5 && y<9)||(y>=13 && y<17)))
             rgb=24'hffe77e;
+        // Gem counter beside the upper-left timer: two 9x8 slots matching the
+        // level-two HUD language; a collected slot turns cream.
+        if(y>=4 && y<12 && ((x>=132 && x<141) || (x>=146 && x<155))) begin
+            if(x<141) rgb=gem_r ? 24'hfff3bc : 24'hff5434;
+            else rgb=gem_b ? 24'hfff3bc : 24'h51d6ff;
+        end
         if(state==3 && (y<5 || y>474 || x<5 || x>634)) rgb=24'hff4f25;
         if(oa && pa) rgb=ca;
         if(ob && pb) rgb=cb;

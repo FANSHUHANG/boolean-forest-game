@@ -6,11 +6,13 @@ module tb_visual;
     reg [5:0] size_a=0,size_b=0;
     reg [1:0] ma=0,mb=0;
     reg face_a=1,face_b=1,anim=0;
-    wire [23:0] c1,c3;
+    wire [23:0] c1,c3,c3c;
     render r1(x,y,ax,bx,10'd352,ay,by,9'd424,1'b0,3'd2,7'd90,1'b0,
         2'd0,ma,mb,anim,face_a,face_b,2'd1,6'd0,6'd0,9'd448,1'b0,1'b0,c1);
     render r3(x,y,ax,bx,10'd352,ay,by,9'd424,1'b0,3'd2,7'd90,1'b0,
         2'd2,ma,mb,anim,face_a,face_b,2'd3,size_a,size_b,9'd448,1'b0,1'b0,c3);
+    render r3c(x,y,ax,bx,10'd352,ay,by,9'd424,1'b0,3'd2,7'd90,1'b0,
+        2'd2,ma,mb,anim,face_a,face_b,2'd3,size_a,size_b,9'd448,1'b1,1'b1,c3c);
     reg [3:0] sx=0,sy=0;
     reg team=0;
     wire op;
@@ -63,16 +65,21 @@ module tb_visual;
         if(c3!==24'hff462a) $fatal(1,"red gem missing on upper ledge got=%h",c3);
         x=392; y=427; #1;
         if(c3!==24'h39dcff) $fatal(1,"blue gem missing on floor got=%h",c3);
-        // The two exits are framed by substantial team-colored temple walls.
-        // Sample the masonry away from the lintels and door openings.
+        // Twin exits use the bevel-relief door format in orange and cyan.
         x=550; y=286; #1;
-        if(c3!==24'hffb65f) $fatal(1,"orange temple wall cap missing got=%h",c3);
+        if(c3!==24'hffb65f) $fatal(1,"orange door cap highlight missing got=%h",c3);
+        x=550; y=285; #1;
+        if(c3!==24'hffd28a) $fatal(1,"orange door top bevel missing got=%h",c3);
         x=574; y=300; #1;
-        if(c3!==24'hbd5940 && c3!==24'hd56c45) $fatal(1,"orange temple wall face missing got=%h",c3);
+        if(c3!==24'h5c2d2a) $fatal(1,"orange door right dark bevel missing got=%h",c3);
+        x=560; y=293; #1;
+        if(c3!==24'hff9b55) $fatal(1,"orange door leaf highlight missing got=%h",c3);
         x=582; y=286; #1;
-        if(c3!==24'h8beaff) $fatal(1,"cyan temple wall cap missing got=%h",c3);
+        if(c3!==24'h8beaff) $fatal(1,"cyan door cap highlight missing got=%h",c3);
+        x=582; y=285; #1;
+        if(c3!==24'hb8f8ff) $fatal(1,"cyan door top bevel missing got=%h",c3);
         x=577; y=300; #1;
-        if(c3!==24'h397e91 && c3!==24'h438da0) $fatal(1,"cyan temple wall face missing got=%h",c3);
+        if(c3!==24'hb8f8ff) $fatal(1,"cyan door left highlight missing got=%h",c3);
         // The landing uses the same bevel-relief slab over a dark foundation.
         x=550; y=329; #1;
         if(c3!==24'hffe6a0) $fatal(1,"landing end-cap highlight missing got=%h",c3);
@@ -93,6 +100,13 @@ module tb_visual;
         if(c3!==24'hffe77e) $fatal(1,"level 3 upper-left countdown digit mismatch got=%h",c3);
         x=86; y=5; #1;
         if(c3!==24'hffe77e) $fatal(1,"level 3 upper-left countdown separator mismatch got=%h",c3);
+        // Gem counter beside the timer: two slots; collected slots turn cream.
+        x=132; y=4; #1;
+        if(c3!==24'hff5434) $fatal(1,"red gem counter slot mismatch got=%h",c3);
+        if(c3c!==24'hfff3bc) $fatal(1,"collected red gem counter slot mismatch got=%h",c3c);
+        x=146; y=4; #1;
+        if(c3!==24'h51d6ff) $fatal(1,"blue gem counter slot mismatch got=%h",c3);
+        if(c3c!==24'hfff3bc) $fatal(1,"collected blue gem counter slot mismatch got=%h",c3c);
         // Ensure direction and movement really produce distinct artwork.
         ma=0; face_a=1; anim=0; team=0;
         for(yy=0;yy<16;yy=yy+1) for(xx=0;xx<16;xx=xx+1) begin
