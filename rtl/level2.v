@@ -17,6 +17,7 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     wire [5:0] size_a,size_b;
     wire lift_moving,lift_up;
     wire [8:0] lift_y;
+    wire gem3_r,gem3_b;
     reg active,prev_enter,prev_restart;
     wire enter=keys[9] && !prev_enter;
     wire go=!active && state==0 && selected==1 && enter;
@@ -33,9 +34,9 @@ module game_scene(input pixel,reset,tick,input [9:0] keys,input restart,level_ba
     end
     game core(pixel,reset || back,tick,(active || go) ? 10'd0 : keys,restart,
         ax,bx,box_x,ay,by,box_y,door,state,old_time,selected,anim_frame,motion_a,motion_b,face_a,face_b,
-        level_id,size_a,size_b,lift_y,lift_moving,lift_up);
+        level_id,size_a,size_b,lift_y,lift_moving,lift_up,gem3_r,gem3_b);
     render legacy(px,py,ax,bx,box_x,ay,by,box_y,door,state,old_time,bars,
-        selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,old_rgb);
+        selected,motion_a,motion_b,anim_frame,face_a,face_b,level_id,size_a,size_b,lift_y,gem3_r,gem3_b,old_rgb);
     temple l2(pixel,reset || !active || again || back,tick,keys[5:0],enter,px,py,local_state,new_time,new_rgb);
     assign seconds=active ? new_time : {1'b0,old_time};
     assign level2_active=active;
@@ -75,8 +76,9 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     wire [8:0] ay=y[0], by=y[1];
     wire pad1=on_pad(ax,ay,PAD1,MID) || on_pad(bx,by,PAD1,MID);
     wire pad2=on_pad(ax,ay,PAD2,PAD2_Y) || on_pad(bx,by,PAD2,PAD2_Y) ||
-              (box_y+SIDE==PAD2_Y && box_x<PAD2+PADW && box_x+SIDE>PAD2);
-    wire lever=on_pad(ax,ay,LEVER,LOW) || on_pad(bx,by,LEVER,LOW);
+              (box_y+SIDE==PAD2_Y && box_x<PAD2+PAD_INSET+PADW &&
+               box_x+SIDE>PAD2+PAD_INSET);
+    wire lever=on_lever(ax,ay,LEVER,LOW) || on_lever(bx,by,LEVER,LOW);
     wire lever_horizontal=keys[1] || keys[0] || keys[4] || keys[3];
     wire lever_idle=lever && !lever_horizontal;
     wire red_ok=at_door(ax,ay,RED_DOOR), blue_ok=at_door(bx,by,BLUE_DOOR);
@@ -194,7 +196,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
             for(i=0;i<2;i=i+1) begin
                 vy[i]<=0; frac[i]<=0; buffer_count[i]<=0; grace[i]<=0; act[i]<=0;
             end
-            gold_y<=LOW; violet_y<=MID; running<=0; lever_up<=0; lever_fired<=0; dwell<=0;
+            gold_y<=MID; violet_y<=MID; running<=1; lever_up<=1; lever_fired<=0; dwell<=0;
             box_x<=STONE_X; box_y<=STONE_Y;
             state<=READY; pending<=0; prev<=0; pause_request<=0;
             gems<=0; freeze<=0; anim<=0; elapsed<=0; time_left<=8'd180;
@@ -296,7 +298,7 @@ module temple(input clk, reset, tick, input [5:0] keys, input enter,
     end
     wire [1:0] ma=grounded[0] ? {1'b0,act[0][0]^act[0][1]} : vy[0][15] ? 2 : 3;
     wire [1:0] mb=grounded[1] ? {1'b0,act[1][0]^act[1][1]} : vy[1][15] ? 2 : 3;
-    temple_view view(px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,gold_y,violet_y,
+    temple_view view(clk,px,py,ax,ay,bx,by,face,ma,mb,anim,box_x,box_y,gold_y,violet_y,
                      pad1,pad2,lever_up,red_ok,blue_ok,gems,time_left,state,rgb);
 `ifdef LEVEL2_DEBUG
     level2_debug u_dbg (

@@ -1,6 +1,20 @@
 # Vivado 2018.2 发布验证记录
 
-> 2026-12-31 合并说明：第 2 关平台与倒计时修复已合并入 `main` 并重新构建正式版 bit，当前 SHA-256 为 `572BCBCE21A26CB53ABC3DBADB6294B2CE3DC36483B37B6A7ECD4772A0143C21`，时序 WNS `8.515 ns`、WHS `0.073 ns`、DRC 0 违规。下方 2026-12-30 的仿真统计与旧 bit 数值为合并前记录；合并后 `tb_level2` 已通过毒液跳跃段，但仍在 `crate shelf` 断言处失败。
+> 2027-01-01 第 3 关双门改为“倒角门框 + 火焰/水滴徽记”风格（保留第 2 关门的金框、橙火黄芯、青水滴白芯与短横条）后重新构建：本轮重跑 `tb_visual`（新增金框、内凹底、火焰侧焰/焰心、水滴/白芯与横条断言）与 `tb_game` 均通过；实际 RTL 首帧与确认的预览图逐像素一致（差异 0），已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `E61B69BBC5EB9332B5BE1149EDA571B4611E189CC86F0863224BBCA03A6F29A5`，时序 WNS `7.873 ns`、WHS `0.039 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10738`、Registers `967`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。
+
+> 2027-01-01 第 3 关补上左上角宝石计数（计时器右侧两枚 `9×8` 计数槽，拾取后变米白）并把双门改为统一倒角浮雕格式后重新构建：本轮只改动渲染层，重跑 `tb_visual`（新增门倒角与宝石计数槽断言）与 `tb_game`（完整按键通关、宝石拾取/重置）均通过；实际 RTL 首帧已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `70AB7F7BC2E06238F9FA70546DC8726D80980DC690AD84726AED368DF01AC280`，时序 WNS `6.507 ns`、WHS `0.055 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10900`、Registers `963`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。
+
+> 2027-01-01 第 3 关加入红/蓝可选宝石、左上角倒计时与统一倒角浮雕机关后重新构建：`tb_game`（含红/蓝宝石分别拾取、重开清空和完整按键通关）、`tb_resize`、`tb_visual`、`tb_controls`、`tb_feel`、`tb_static_level` 通过；`tb_level2` 仍复现既有 `crate shelf` 失败（frame=2729），`tb_navigation` 因本地工程缺少 `sim_navigation` 仿真集未能启动。实际 RTL 首帧已更新 `outputs/game/level3.png`；正式版 bit SHA-256 为 `D577349362BAD580D4993AD7C3B7A392C21F5C7C6A7DEEC1CF9B1388369AB929`，时序 WNS `8.215 ns`、WHS `0.082 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10722`、Registers `963`、Block RAM Tile `11.5`、DSP `0`。下方早先记录为历史值。
+
+> 2027-01-01 第 2 关背景改为分层丛林古庙壁画（v5）后完成块 RAM 瓦片化并重新构建：`rtl/level2_bg_v5.vh` 仅保留固定调色板、程序化墙面底色 `bg_v5_base_idx` 与 `temple_bg_pixel`，装饰层改为 `rtl/level2_bg_map.hex`（80×60 瓦片地图）与 `rtl/level2_bg_tiles0.hex` / `rtl/level2_bg_tiles1.hex`（714 个 8×8 唯一瓦片，拆为 32K 与 16K 两个存储体）；`temple_view` 增加 `clk` 并改用三块同步读 Block RAM，流水线地址寄存器加 `DONT_TOUCH` 以阻止被 RAMB 输出寄存器吸收。实际 RTL 首帧与确认的 v5 预览全帧逐像素差异为 0（231,320 个背景像素 + 75,880 个前景遮罩像素）；正式版 bit SHA-256 为 `3F24C388224F56CCF86E727E922817339B450028E26EC0AFA22746EF772888ED`，时序 WNS `9.681 ns`、WHS `0.037 ns`，DRC 0 违规、方法学 0 违规、布线错误 0，Slice LUTs `10202`（原组合查表版 `17851`，约 -42.9%）、Registers `950`、Block RAM Tile `11.5`（11×RAMB36 + 1×RAMB18，占 75 的 15.33%）、DSP `0`。本轮未重跑完整 `tb_level2` 回归。下方早先记录为历史值。
+
+> 2027-01-01 第 2 关背景改为丛林古庙像素浮雕后再次构建：实际 RTL 首帧与确认的 v4 背景预览逐像素一致（全部 231,320 个可见背景像素差异为 0，75,880 个前景遮罩像素与旧帧差异为 0）；正式版 bit SHA-256 为 `7B62C3ECBE14703E89DFDF2B2BEF94E8D78563BE155F5FF80C29E52F2D22FCBA`，时序 WNS `7.824 ns`、WHS `0.079 ns`，DRC 0 违规，Slice LUTs `10537`、Registers `919`。下方早先记录为历史值。
+
+> 2027-01-01 第 2 关压力按钮判定框收紧至 `21 px` 并重新构建：判定边界专项仿真通过（按钮 1 `[177,198)`、按钮 2 `[493,514)`），`tb_level2` 仍复现原有 `crate shelf` 断言失败（frame=2729）；正式版 bit SHA-256 为 `E212B8C235FE48F1051CA5FD7FBFE9157AFBE26FCC92E7319291E842383E4877`，时序 WNS `8.601 ns`、WHS `0.083 ns`，DRC 0 违规，Slice LUTs `10079`、Registers `915`。下方早先记录为历史值。
+
+> 2027-01-01 第 2 关火池、水池、毒池改为“细波分层”美术后再次构建：实际 RTL 首帧与方案 A 预览逐像素一致，液池区域外像素变化为 0；正式版 bit SHA-256 为 `30B17F988891A57383E36D1D521B4C1DB69A176CE0C25E87B81711CCDC225096`，时序 WNS `8.978 ns`、WHS `0.122 ns`，DRC 0 违规，Slice LUTs `10046`、Registers `915`。`tb_level2` 仍复现原有 `crate shelf` 断言失败（frame=2729）。下方 2026-12-31 及更早的仿真统计与旧 bit 数值为历史记录。
+
+> 2026-12-31 第 2 关按钮改为 `21×7`、拉杆缩到 `3/4` 后再次构建：实际 RTL 首帧与确认预览逐像素一致，另已仿真核对按钮踩下到 `5 px` 高及拉杆拉下镜像状态；正式版 bit SHA-256 为 `94E0E954FD851D924557108D784238069265079B9E4BB3C311B3A5B5D3D761B3`，时序 WNS `8.276 ns`、WHS `0.122 ns`，DRC 0 违规。`tb_level2` 复现原有 `crate shelf` 断言失败（frame=2729）；本轮未重跑其余回归。下方 2026-12-30 的仿真统计与旧 bit 数值为历史记录。
 
 验证日期为 2026-12-30，工具为 Windows Vivado 2018.2，SW Build 2258646，IP Build 2256618。测试与构建在独立发布工作副本中进行，未覆盖原开发目录的未提交修改。
 
